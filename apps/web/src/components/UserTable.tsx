@@ -3,7 +3,7 @@
 import { type AccessMonths, type AccessPlan, hasAccess, isAppleHiddenEmail } from "@kaspilo/shared";
 import { useState } from "react";
 
-import { type AdminUser, fetchHistory, grantAccess, type GrantLength, revokeAccess } from "@/lib/admin-api";
+import { type AdminUser, deleteUser, fetchHistory, grantAccess, type GrantLength, revokeAccess } from "@/lib/admin-api";
 import { formatDate, monthsLabel, planLabel } from "@/lib/format";
 import { useAsync } from "@/lib/use-async";
 
@@ -185,6 +185,23 @@ function UserActions({ user, onChanged, align }: { user: AdminUser; onChanged: (
         </Button>
         <Button variant="ghost" onClick={() => setNotifying(true)}>
           Notify
+        </Button>
+        <Button
+          variant="danger"
+          disabled={busy}
+          onClick={() => {
+            const typed = window.prompt(
+              `Delete ${name} and all their data? This cannot be undone.\n\nType the email to confirm: ${user.email}`,
+            );
+            if (typed === null) return;
+            if (typed.trim().toLowerCase() !== user.email.toLowerCase()) {
+              setError("The email didn't match. Nothing was deleted.");
+              return;
+            }
+            void act(() => deleteUser(user.id));
+          }}
+        >
+          Delete user
         </Button>
       </div>
       {error && (

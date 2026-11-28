@@ -370,6 +370,7 @@ export type Database = {
         Returns: Profile;
       };
       admin_revoke_access: { Args: { p_user_id: string; p_note?: string | null }; Returns: Profile };
+      admin_delete_user: { Args: { p_user_id: string }; Returns: undefined };
       export_my_rows: {
         Args: { p_after_at?: string | null; p_after_id?: string | null; p_limit?: number };
         Returns: ExportRow[];

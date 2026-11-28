@@ -352,6 +352,7 @@ Product analytics: growth, use and engagement. Never the users' money: no amount
 - KPIs: total users, paying (store), in trial, admin access, without access, expiring soon.
 - "Pending approvals" becomes **Without access** (2026-11-24): users who signed up and have no access, with "Give access". No reject (a user without access simply stays locked).
 - Users: each row shows status (in trial / monthly / yearly / manual payment / gift / family / ended), store (iPhone / Android / none), access end, renews yes / no, billing problem. Actions: give access, extend, revoke admin access, change admin plan, history of admin actions. Filters: without access, ending within 7 days, in trial, paying, admin access. See "Subscription and access" for the rules.
+- **Delete user** (owner 2026-11-28, details Claude's choice): a red button on every user row. The admin types the user's email to confirm. It removes the user and all their data, like the user's own account deletion, and cannot be undone. Refused for admins, for yourself, and for a user with a running store subscription (cancel or refund it in the store first). The database keeps who deleted which user id and when, no email or name.
 
 ## Future (not built now, keep room)
 
