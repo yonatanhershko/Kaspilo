@@ -153,5 +153,16 @@ for (const [fn, args] of [['admin_grant_access', { p_user_id: pending.id, p_plan
   const both = await admin.c.rpc('admin_grant_access', { p_user_id: pending.id, p_plan: 'paid', p_months: 1, p_until: '2099-01-01' });
   check('grant with months and a date is refused', both.error?.code === '22023', both.error?.code);
 }
+{
+  // Only the refusals: the dev users must stay.
+  const byClient = await active.c.rpc('admin_delete_user', { p_user_id: pending.id });
+  check('client cannot delete a user', byClient.error?.code === '42501', byClient.error?.code);
+  const self = await admin.c.rpc('admin_delete_user', { p_user_id: admin.id });
+  check('admin cannot delete themselves', self.error?.code === 'P0001', self.error?.code);
+  const none = await admin.c.rpc('admin_delete_user', { p_user_id: '00000000-0000-0000-0000-000000000000' });
+  check('deleting an unknown user -> not found', none.error?.code === 'P0002', none.error?.code);
+  const still = await admin.c.from('profiles').select('id').eq('id', pending.id);
+  check('refused deletes left the user in place', still.data?.length === 1);
+}
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

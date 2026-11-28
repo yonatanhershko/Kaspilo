@@ -6,9 +6,13 @@ import UserNotifications
 // app itself, not in a pod). Rules: docs/spec.md "Purchase detected".
 
 /// "Kaspilo purchase": the Shortcuts action the Apple Pay automation runs. Two setups feed it:
-///  - iOS 17-26, Wallet "Transaction" trigger: Amount = the transaction amount, Merchant = the merchant.
-///  - iOS 27 shared shortcut, "When I get a notification from Wallet": Amount = the notification's
-///    body (a sentence like "₪45.90 with Visa •••• 1234"), Merchant = its title.
+///  - iOS 17-26, Wallet "Transaction" trigger: Amount (`price`) = the transaction amount,
+///    Merchant = the merchant. The amount arrives as a currency amount and must stay one:
+///    turning it into text crashes Apple's Shortcuts runner on iOS 26.3 (WFCurrencyAmountContentItem
+///    string coercion), so the automation fails before Kaspilo runs.
+///  - iOS 27 shared shortcut, "When I get a notification from Wallet": Amount text (`amount`) =
+///    the notification's body (a sentence like "₪45.90 with Visa •••• 1234"), Merchant = its title.
+///    The property keeps its old name so that shared shortcut keeps working.
 /// Shows a reminder notification. Never adds anything, never opens the app, and the amount and
 /// merchant stay on the phone.
 @available(iOS 16.0, *)
@@ -19,17 +23,23 @@ struct KaspiloPurchaseIntent: AppIntent {
   static var isDiscoverable: Bool = true
 
   @Parameter(title: "Amount")
-  var amount: String?
+  var price: IntentCurrencyAmount?
 
   @Parameter(title: "Merchant")
   var merchant: String?
 
+  @Parameter(title: "Amount text")
+  var amount: String?
+
   static var parameterSummary: some ParameterSummary {
-    Summary("Remind me to add \(\.$amount) at \(\.$merchant)")
+    Summary("Remind me to add \(\.$price) at \(\.$merchant)") {
+      \.$amount
+    }
   }
 
   func perform() async throws -> some IntentResult {
-    if let request = KaspiloPurchaseReminder.request(amount: amount, merchant: merchant) {
+    let walletAmount = price.map { KaspiloPurchaseReminder.WalletAmount(value: $0.amount, currencyCode: $0.currencyCode) }
+    if let request = KaspiloPurchaseReminder.request(price: walletAmount, amount: amount, merchant: merchant) {
       try? await UNUserNotificationCenter.current().add(request)
     }
     return .result()
@@ -59,8 +69,15 @@ enum KaspiloPurchaseReminder {
     let texts: Texts
   }
 
-  static func request(amount: String?, merchant: String?, now: Date = Date()) -> UNNotificationRequest? {
-    let reading = read(amount: amount, merchant: merchant)
+  /// The Wallet transaction amount, as Shortcuts hands it over (no text in between).
+  struct WalletAmount {
+    let value: Decimal
+    let currencyCode: String
+  }
+
+  static func request(price: WalletAmount? = nil, amount: String?, merchant: String?, now: Date = Date()) -> UNNotificationRequest? {
+    let walletMerchant = merchant.map(cleanMerchant).flatMap { $0.isEmpty ? nil : $0 }
+    let reading: Reading = price.map { Reading.purchase(fromWallet($0), walletMerchant) } ?? read(amount: amount, merchant: merchant)
     // A Wallet notification with no amount in it (card added, pass, offer) is not a purchase.
     if case .notAPurchase = reading { return nil }
 
@@ -105,6 +122,19 @@ enum KaspiloPurchaseReminder {
   enum Reading {
     case purchase(Amount?, String?)
     case notAPurchase
+  }
+
+  /// Decimal to minor units, rounded half-up to 2 places, never through Double.
+  /// Nil (the generic reminder) for zero or an amount too big to be a card purchase.
+  static func fromWallet(_ wallet: WalletAmount) -> Amount? {
+    let refund = wallet.value < 0
+    var scaled = (refund ? -wallet.value : wallet.value) * 100
+    var rounded = Decimal()
+    NSDecimalRound(&rounded, &scaled, 0, .plain)
+    guard rounded > 0, rounded < 100_000_000_000 else { return nil }
+    let minor = NSDecimalNumber(decimal: rounded).intValue
+    let code = wallet.currencyCode.trimmingCharacters(in: .whitespaces).uppercased()
+    return Amount(minor: minor, currency: code.isEmpty ? nil : code, refund: refund)
   }
 
   /// What the shortcut handed over. Same rules as Android (PurchaseReminder.kt).

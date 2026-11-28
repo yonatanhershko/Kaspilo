@@ -95,6 +95,9 @@ export const grantAccess = (userId: string, plan: AccessPlan, length: GrantLengt
 export const revokeAccess = (userId: string, note: string) =>
   run(supabase.rpc("admin_revoke_access", { p_user_id: userId, p_note: note.trim() || null }));
 
+/** Removes the user and all their data. The database refuses admins, yourself, and running store subscriptions. */
+export const deleteUser = (userId: string) => run(supabase.rpc("admin_delete_user", { p_user_id: userId }));
+
 /** Admin actions and store changes for one user, newest first. */
 export async function fetchHistory(userId: string): Promise<SubscriptionEvent[]> {
   const { data, error } = await supabase
