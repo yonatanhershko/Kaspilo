@@ -15,12 +15,34 @@ check("negative is refund", R.fromWallet(w("-20", "ILS"))?.refund == true)
 check("zero -> nil", R.fromWallet(w("0", "ILS")) == nil)
 check("empty code -> nil currency", R.fromWallet(w("5", " "))?.currency == nil)
 check("huge -> nil", R.fromWallet(w("99999999999", "ILS")) == nil)
-// The intent value type builds from Decimal + code the way Shortcuts hands it over.
-if #available(macOS 13.0, *) {
-  let p = IntentCurrencyAmount(amount: Decimal(string: "18.50")!, currencyCode: "ILS")
-  let m = R.fromWallet(R.WalletAmount(value: p.amount, currencyCode: p.currencyCode))
-  check("IntentCurrencyAmount 18.50 ILS -> 1850", m?.minor == 1850 && m?.currency == "ILS")
-}
+// The Wallet amount arrives as a plain number (Double): read exactly, no float drift.
+func n(_ d: Double) -> R.Amount? { R.walletAmount(fromNumber: d).flatMap(R.fromWallet) }
+check("number 45.9 -> 4590, no currency", n(45.9)?.minor == 4590 && n(45.9)?.currency == nil)
+check("number 0.1+0.2 -> 30 (rounded to agorot)", n(0.1 + 0.2)?.minor == 30)
+check("number 18.5 -> 1850", n(18.5)?.minor == 1850)
+check("number 1234 -> 123400", n(1234)?.minor == 123400)
+check("number 2.675 -> 268", n(2.675)?.minor == 268)
+check("number -20 is refund", n(-20)?.refund == true)
+check("number 0 -> nil", n(0) == nil)
+check("number 1e-5 -> nil", n(0.00001) == nil)
+check("number 1e16 -> nil", n(1e16) == nil)
+check("NaN / infinity -> nil", R.walletAmount(fromNumber: .nan) == nil && R.walletAmount(fromNumber: .infinity) == nil)
+// The reminder: a number with no currency shows in the user's currency.
+let texts = #"{"title":"Purchase detected","withAmount":"{{amount}} at {{merchant}}. Add it?","merchantOnly":"Purchase at {{merchant}}. Add it?","genericTitle":"G","genericBody":"GB"}"#
+func setState(_ cur: String) { UserDefaults.standard.set(#"{"enabled":true,"accessUntil":null,"currency":"\#(cur)","texts":\#(texts)}"#, forKey: R.stateKey) }
+setState("ILS")
+let r1 = R.request(price: R.walletAmount(fromNumber: 45.9), amount: nil, merchant: "Shufersal")
+check("reminder: 45.9 at Shufersal in ILS", r1?.content.userInfo["amountMinor"] as? Int == 4590 && r1?.content.userInfo["currency"] as? String == "ILS" && r1?.content.body.contains("45.90") == true && r1?.content.body.contains("₪") == true && r1?.content.body.contains("Shufersal") == true)
+setState("USD")
+let r2 = R.request(price: R.walletAmount(fromNumber: 12.5), amount: nil, merchant: "Amazon")
+check("reminder: user in USD -> $ 12.50", r2?.content.userInfo["currency"] as? String == "USD" && r2?.content.body.contains("$") == true)
+let r3 = R.request(price: nil, amount: "€9.00 with Visa", merchant: "Shop")
+check("reminder: text in EUR for a USD user -> merchant only", r3?.content.userInfo["amountMinor"] == nil && r3?.content.body == "Purchase at Shop. Add it?")
+let r4 = R.request(price: R.walletAmount(fromNumber: -20), amount: nil, merchant: "Shop")
+check("reminder: refund -> none", r4 == nil)
+let r5 = R.request(price: nil, amount: nil, merchant: nil)
+check("reminder: run by hand -> generic", r5?.content.title == "G")
+UserDefaults.standard.removeObject(forKey: R.stateKey)
 // The text path (iOS 27 shared shortcut) is unchanged.
 if case let .purchase(t, n) = R.read(amount: "₪45.90 with Visa •••• 1234", merchant: "Shufersal") {
   check("text path still reads ₪45.90", t?.minor == 4590 && t?.currency == "ILS" && n == "Shufersal")

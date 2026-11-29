@@ -7,9 +7,12 @@ import UserNotifications
 
 /// "Kaspilo purchase": the Shortcuts action the Apple Pay automation runs. Two setups feed it:
 ///  - iOS 17-26, Wallet "Transaction" trigger: Amount (`price`) = the transaction amount,
-///    Merchant = the merchant. The amount arrives as a currency amount and must stay one:
-///    turning it into text crashes Apple's Shortcuts runner on iOS 26.3 (WFCurrencyAmountContentItem
-///    string coercion), so the automation fails before Kaspilo runs.
+///    Merchant = the merchant. The amount is taken as a plain number (Shortcuts turns Wallet's
+///    currency amount into one). Two Apple bugs on iOS 26.3 rule out the other types: as text,
+///    Shortcuts' runner crashes (WFCurrencyAmountContentItem string coercion); as a currency
+///    amount, Kaspilo cannot decode the message ("value for key 'amount' was of unexpected class
+///    'NSNumber'"), so Shortcuts says it could not reach the app. A number has no currency: it is
+///    taken as the user's currency.
 ///  - iOS 27 shared shortcut, "When I get a notification from Wallet": Amount text (`amount`) =
 ///    the notification's body (a sentence like "₪45.90 with Visa •••• 1234"), Merchant = its title.
 ///    The property keeps its old name so that shared shortcut keeps working.
@@ -23,7 +26,7 @@ struct KaspiloPurchaseIntent: AppIntent {
   static var isDiscoverable: Bool = true
 
   @Parameter(title: "Amount")
-  var price: IntentCurrencyAmount?
+  var price: Double?
 
   @Parameter(title: "Merchant")
   var merchant: String?
@@ -38,7 +41,7 @@ struct KaspiloPurchaseIntent: AppIntent {
   }
 
   func perform() async throws -> some IntentResult {
-    let walletAmount = price.map { KaspiloPurchaseReminder.WalletAmount(value: $0.amount, currencyCode: $0.currencyCode) }
+    let walletAmount = price.flatMap(KaspiloPurchaseReminder.walletAmount(fromNumber:))
     if let request = KaspiloPurchaseReminder.request(price: walletAmount, amount: amount, merchant: merchant) {
       try? await UNUserNotificationCenter.current().add(request)
     }
@@ -75,6 +78,13 @@ enum KaspiloPurchaseReminder {
     let currencyCode: String
   }
 
+  /// The number Shortcuts hands over, as a Decimal read from its shortest exact text ("45.9"),
+  /// so no floating-point math touches the amount. No currency: the user's currency applies.
+  static func walletAmount(fromNumber value: Double) -> WalletAmount? {
+    guard value.isFinite, let decimal = Decimal(string: String(value), locale: Locale(identifier: "en_US_POSIX")) else { return nil }
+    return WalletAmount(value: decimal, currencyCode: "")
+  }
+
   static func request(price: WalletAmount? = nil, amount: String?, merchant: String?, now: Date = Date()) -> UNNotificationRequest? {
     let walletMerchant = merchant.map(cleanMerchant).flatMap { $0.isEmpty ? nil : $0 }
     let reading: Reading = price.map { Reading.purchase(fromWallet($0), walletMerchant) } ?? read(amount: amount, merchant: merchant)
@@ -100,14 +110,15 @@ enum KaspiloPurchaseReminder {
     let content = UNMutableNotificationContent()
     content.sound = .default
     var info: [String: Any] = ["kind": "purchase"]
-    if let parsed, let name, parsed.currency == state.currency {
+    // An amount with no currency (the Wallet number, a bare number) is in the user's currency.
+    if let parsed, let name, (parsed.currency ?? state.currency) == state.currency {
       content.title = state.texts.title
-      content.body = fill(state.texts.withAmount, amount: display(parsed.minor, currency: parsed.currency), merchant: name)
+      content.body = fill(state.texts.withAmount, amount: display(parsed.minor, currency: state.currency), merchant: name)
       info["amountMinor"] = parsed.minor
-      info["currency"] = parsed.currency
+      info["currency"] = state.currency
       info["merchant"] = name
     } else if parsed != nil, let name {
-      // Another (or unknown) currency: no conversion, so the amount stays empty.
+      // Another currency: no conversion, so the amount stays empty.
       content.title = state.texts.title
       content.body = fill(state.texts.merchantOnly, amount: "", merchant: name)
       info["merchant"] = name
