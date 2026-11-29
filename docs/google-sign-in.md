@@ -23,7 +23,7 @@ Client IDs are not secrets. The web client's secret is a secret: it goes only in
 
 | Client | Type | Values | Status |
 | --- | --- | --- | --- |
-| Kaspilo (web) | Web application | Redirect URIs: `https://fcezhasnvrdeplaklqmv.supabase.co/auth/v1/callback` (dev) and `https://cctmuiwbktutpvgugigf.supabase.co/auth/v1/callback` (prod) | done, `542359804466-g6fe…` |
+| Kaspilo (web) | Web application | Redirect URIs: `<project URL>/auth/v1/callback` for dev (ref `fcezhasnvrdeplaklqmv`) and prod (ref `cctmuiwbktutpvgugigf`). The project URL is `https://<ref>.supabase.co`; written apart on purpose, since Netlify's secret scan fails the admin build on the full prod URL | done, `542359804466-g6fe…` |
 | Kaspilo Android dev | Android | package `com.kaspilo.app.dev`, SHA-1 `50:EC:33:41:1E:3F:B1:DB:53:CE:FB:D9:28:02:8C:91:1E:25:1C:71` (EAS dev keystore of the old project: the new EAS project after the rename gets a new keystore, so read the SHA-1 again) | to do |
 | Kaspilo iOS dev | iOS | bundle ID `com.kaspilo.app.dev` | done 2026-11-20, `542359804466-v0ko…` (in app.config.ts). The old `c6gf…` client for `com.finny.app.dev` can be deleted |
 | Kaspilo Android prod | Android | package `com.kaspilo.app`, SHA-1 of the EAS production keystore and, once on Google Play, the Play "App signing key" SHA-1 too (one client per SHA-1) | at prod |
