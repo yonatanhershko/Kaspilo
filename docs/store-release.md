@@ -125,7 +125,15 @@ Play Console → **Create app**:
 - [x] הסבר בולט לפני גישה להתראות (זיהוי רכישה).
 - [x] אין שום אזכור לתשלום מחוץ לחנויות בטקסט באפליקציה.
 - [ ] 12 בודקים × 14 יום, מאושרים בלוח הניהול.
-- [x] OAuth Android עם ה-SHA-1 של Play.
+- [x] OAuth Android עם ה-SHA-1 של Play (בוצע 29.11.2026)
+  - פרויקט Google Cloud: `finny-f9dba`, חבילה `com.kaspilo.app`, client נפרד לכל SHA-1:
+    - Play App Signing (נוכחי): `02:B5:8E:B0:EE:A6:9D:13:D8:56:8E:BE:DE:05:DB:D7:62:22:EF:9A`
+    - Play Previous Key: `07:65:2D:EE:51:8E:6E:C9:35:D5:94:A7:30:CF:24:E8:AE:7F:EF:A7`
+    - Upload Key: `2E:D4:C1:F4:3F:6E:80:D2:4D:7F:DE:5D:A2:31:46:19:38:CC:06:B1`
+    - Play PQC Key: `34:8C:05:C1:54:7B:6D:B0:C1:D9:BC:22:FC:F3:17:26:F3:C7:7E:18`
+  - ⚠️ גם ה-"מפתח הקודם" ב-Play Console → App integrity → App signing חייב להיות רשום,
+    אחרת ההתחברות עם גוגל נכשלת (DEVELOPER_ERROR) למי שהתקין מ-Play.
+  - כל החלפה/שדרוג של מפתח ב-Play → לרשום את ה-SHA-1 החדש כ-Android client.
 
 ### אפל (לשחרור בחנות, אחרי TestFlight)
 - [x] התחברות עם אפל לצד גוגל (4.8).
