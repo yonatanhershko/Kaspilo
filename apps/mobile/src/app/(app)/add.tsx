@@ -54,7 +54,7 @@ function closeSheet() {
 export default function AddTransactionSheet() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  // With the keyboard open it already covers the home-indicator area: no gap between sheet and keys.
+  // With the keyboard open it already covers the home-indicator area: only a small gap above the keys.
   const keyboardOpen = useKeyboardVisible();
   // `purchase=1` (+ amountMinor, currency, merchant): opened from a "purchase detected" notification.
   const params = useLocalSearchParams<{
@@ -176,7 +176,7 @@ export default function AddTransactionSheet() {
             Keyboard.dismiss();
           }}
           className="max-h-[92%] rounded-t-xl bg-background"
-          style={{ paddingBottom: keyboardOpen ? 0 : insets.bottom + 12 }}
+          style={{ paddingBottom: keyboardOpen ? 12 : insets.bottom + 12 }}
           accessibilityViewIsModal>
           <View className="flex-row items-center justify-between px-5 pb-2 pt-4">
             <View
@@ -213,7 +213,10 @@ export default function AddTransactionSheet() {
           {isEdit && editing.isLoading ? (
             <Loading />
           ) : (
+            <>
             <ScrollView
+              // Shrinks first, so the Save row below always stays on screen.
+              style={{ flexGrow: 0, flexShrink: 1 }}
               contentContainerClassName="gap-4 px-5 pb-2"
               keyboardShouldPersistTaps="handled"
               keyboardDismissMode="on-drag"
@@ -320,7 +323,9 @@ export default function AddTransactionSheet() {
                   )}
                 </View>
               )}
-
+            </ScrollView>
+            {/* Save stays under the form, outside the scroll, so it sits right above an open keyboard. */}
+            <View className="gap-2 px-5 pt-3">
               {error && (
                 <Shake trigger={failures}>
                   <AppText tone="danger" className="text-[14px]" accessibilityLiveRegion="polite">
@@ -329,7 +334,8 @@ export default function AddTransactionSheet() {
                 </Shake>
               )}
               <Button label={t('common.save')} onPress={save} loading={busy} />
-            </ScrollView>
+            </View>
+            </>
           )}
         </Pressable>
       </Pressable>
