@@ -392,6 +392,7 @@
       "title": "קלטנו הוצאה",
       "withAmount": "\u200F{{amount}} ב-{{merchant}}. להוסיף?",
       "merchantOnly": "קנייה ב-{{merchant}}. להוסיף?",
+      "amountOnly": "\u200Fקנייה של {{amount}}. להוסיף?",
       "genericTitle": "היי, קלטנו הוצאה",
       "genericBody": "בוא נכניס אותה",
       "channel": "רכישות"

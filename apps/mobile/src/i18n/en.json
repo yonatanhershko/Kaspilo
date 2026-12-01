@@ -392,6 +392,7 @@
       "title": "Purchase detected",
       "withAmount": "{{amount}} at {{merchant}}. Add it?",
       "merchantOnly": "Purchase at {{merchant}}. Add it?",
+      "amountOnly": "A purchase of {{amount}}. Add it?",
       "genericTitle": "Hey, we caught a purchase",
       "genericBody": "Let’s add it",
       "channel": "Purchases"

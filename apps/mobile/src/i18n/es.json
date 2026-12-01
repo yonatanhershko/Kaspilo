@@ -392,6 +392,7 @@
       "title": "Compra detectada",
       "withAmount": "{{amount}} en {{merchant}}. ¿La añadimos?",
       "merchantOnly": "Compra en {{merchant}}. ¿La añadimos?",
+      "amountOnly": "Una compra de {{amount}}. ¿La añadimos?",
       "genericTitle": "Oye, detectamos una compra",
       "genericBody": "Vamos a añadirla",
       "channel": "Compras"
