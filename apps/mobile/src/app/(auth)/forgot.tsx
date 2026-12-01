@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { KeyboardAvoidingView, Platform, View } from 'react-native';
+import { KeyboardAvoidingView, View } from 'react-native';
 
 import { authErrorText, useAuth } from '@/auth/AuthProvider';
 import { checkEmail, checkPassword, MIN_PASSWORD_LENGTH } from '@/auth/validation';
@@ -63,7 +63,7 @@ export default function ForgotPasswordScreen() {
   return (
     <KeyboardAvoidingView
       style={{ flex: 1 }}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      behavior="padding">
       <Screen leaves="high" scroll className="items-center px-6 pb-8 pt-2">
         <WalletHero size={210} />
         <AppText weight="bold" className="mb-2 text-[26px]">

@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { KeyboardAvoidingView, Platform, View } from 'react-native';
+import { KeyboardAvoidingView, View } from 'react-native';
 
 import { appleAvailable } from '@/auth/apple';
 import { authErrorText, useAuth } from '@/auth/AuthProvider';
@@ -70,7 +70,7 @@ export default function SignInScreen() {
   return (
     <KeyboardAvoidingView
       style={{ flex: 1 }}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      behavior="padding">
       <Screen leaves="high" scroll className="items-center px-6 pb-8 pt-2">
         <WalletHero size={210} />
         <AppText weight="bold" className="mb-5 text-[26px]">

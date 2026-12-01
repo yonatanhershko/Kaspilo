@@ -9,7 +9,7 @@ import {
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
+import { Keyboard, KeyboardAvoidingView, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CategoryGrid } from '@/components/CategoryGrid';
@@ -164,13 +164,17 @@ export default function AddTransactionSheet() {
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
       <Pressable
         className="flex-1 justify-end bg-black/40"
         onPress={closeSheet}
         accessibilityLabel={t('common.close')}>
         <Pressable
-          onPress={(e) => e.stopPropagation()}
+          // A tap anywhere on the sheet outside a field closes the keyboard.
+          onPress={(e) => {
+            e.stopPropagation();
+            Keyboard.dismiss();
+          }}
           className="max-h-[92%] rounded-t-xl bg-background"
           style={{ paddingBottom: keyboardOpen ? 0 : insets.bottom + 12 }}
           accessibilityViewIsModal>
@@ -212,6 +216,7 @@ export default function AddTransactionSheet() {
             <ScrollView
               contentContainerClassName="gap-4 px-5 pb-2"
               keyboardShouldPersistTaps="handled"
+              keyboardDismissMode="on-drag"
               showsVerticalScrollIndicator={false}>
               <AmountField value={amount} onChangeText={setAmount} label={t('add.amount')} autoFocus={!isEdit} />
 
@@ -226,7 +231,10 @@ export default function AddTransactionSheet() {
                     type={type}
                     categories={categories.data ?? []}
                     selectedId={categoryId}
-                    onSelect={setCategoryId}
+                    onSelect={(id) => {
+                      Keyboard.dismiss();
+                      setCategoryId(id);
+                    }}
                   />
                 )}
               </View>
@@ -246,7 +254,10 @@ export default function AddTransactionSheet() {
                 <PressScale
                   accessibilityRole="button"
                   accessibilityLabel={`${t('add.date')}: ${short(date)}`}
-                  onPress={() => setPickingDate(true)}
+                  onPress={() => {
+                    Keyboard.dismiss();
+                    setPickingDate(true);
+                  }}
                   className="min-h-[52px] flex-row items-center gap-3 rounded-lg border border-border bg-surface px-4">
                   <Icon name="calendar" tone="primary" />
                   <AppText className="text-[16px]">{short(date)}</AppText>
