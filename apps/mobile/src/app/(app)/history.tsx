@@ -20,13 +20,14 @@ import { asListed, type ListedTransaction, useOutbox } from '@/data/outbox';
 import {
   fetchWalletHistory,
   trimHistory,
+  useCards,
   useCategories,
   useDeleteDeposit,
   useGoals,
   useHistory,
   useUpcoming,
 } from '@/data/queries';
-import { useWalletId } from '@/data/walletContext';
+import { useWallet, useWalletId } from '@/data/walletContext';
 import { useRowAlign } from '@/i18n';
 import { buildCsv, shareCsv } from '@/lib/export';
 import { OfflineError } from '@/lib/network';
@@ -46,6 +47,9 @@ export default function HistoryScreen() {
   const wallet = useWalletId();
   const nameOf = useCategoryName();
   const categories = useCategories();
+  // A "Card" column while the wallet has cards switched on (docs/spec.md "Credit cards").
+  const cardsOn = useWallet().wallet.cards_enabled;
+  const cards = useCards(cardsOn);
   const history = useHistory();
   const upcoming = useUpcoming();
   const goals = useGoals();
@@ -110,6 +114,12 @@ export default function HistoryScreen() {
           savings: t('goals.savings'),
           alreadySaved: t('goals.alreadySaved'),
         },
+        cardsOn
+          ? {
+              header: t('export.card'),
+              name: (id) => (id ? (cards.data?.find((c) => c.id === id)?.name ?? '') : ''),
+            }
+          : undefined,
       );
       const shared = await shareCsv(csv, 'kaspilo-transactions.csv');
       setMessage(shared ? t('export.done') : t('export.unavailable'));

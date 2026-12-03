@@ -145,6 +145,25 @@
       "installments": "Payments must be between 2 and 120"
     }
   },
+  "cards": {
+    "title": "Credit cards",
+    "switch": "Track by credit card",
+    "switchHint": "In the {{name}} wallet. Off hides it all; nothing is deleted.",
+    "on": "On",
+    "off": "Off",
+    "empty": "No cards yet. Add your first.",
+    "add": "New card",
+    "edit": "Edit card",
+    "name": "Card name",
+    "nameRequired": "Enter a card name",
+    "limit": "Up to {{count}} cards per wallet",
+    "privacy": "Only a name and a color. Never a card number.",
+    "removeBody": "If it has transactions, it's hidden and they stay in history and stats.",
+    "none": "No card",
+    "pick": "Card",
+    "tab": "Cards",
+    "statsEmpty": "No expenses in this period."
+  },
   "categories": {
     "unknown": "No category",
     "name": "Category name",
@@ -266,6 +285,7 @@
     "loadingMore": "Loading more entries"
   },
   "export": {
+    "card": "Card",
     "button": "Export to Excel (CSV)",
     "date": "Date",
     "type": "Type",

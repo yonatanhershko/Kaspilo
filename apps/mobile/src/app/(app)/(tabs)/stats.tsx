@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 
 import { Donut } from '@/components/Donut';
+import { CardStats } from '@/components/stats/CardStats';
 import { PlanVsSpent } from '@/components/stats/PlanVsSpent';
 import { AppText } from '@/components/ui/AppText';
 import { Icon } from '@/components/ui/Icon';
@@ -20,7 +21,8 @@ import { Screen } from '@/components/ui/Screen';
 import { Segmented } from '@/components/ui/Segmented';
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States';
 import { useCategoryName, useCurrentPeriod, useDateFormat, useMoney } from '@/data/hooks';
-import { useCategories, useCategoryTotals, useGoalDepositsInPeriod } from '@/data/queries';
+import { useCards, useCardTotals, useCategories, useCategoryTotals, useGoalDepositsInPeriod } from '@/data/queries';
+import { useWallet } from '@/data/walletContext';
 import { useRowAlign } from '@/i18n';
 import { useTheme } from '@/theme/ThemeProvider';
 import { PressScale } from '@/components/ui/PressScale';
@@ -28,7 +30,7 @@ import { useCountUp } from '@/lib/useCountUp';
 import { WalletSwitcher } from '@/components/wallet/WalletSwitcher';
 
 type View_ = 'monthly' | 'yearly';
-type Tab = TransactionType | 'balance' | 'plan';
+type Tab = TransactionType | 'balance' | 'plan' | 'cards';
 
 export default function StatsScreen() {
   const { t } = useTranslation();
@@ -53,6 +55,12 @@ export default function StatsScreen() {
   const totals = useCategoryTotals(period);
   const deposits = useGoalDepositsInPeriod(period);
   const previousTotals = useCategoryTotals(previous);
+  // Cards tab only while the wallet has cards switched on (docs/spec.md "Credit cards").
+  const { wallet } = useWallet();
+  const cardsOn = wallet.cards_enabled;
+  const cards = useCards(cardsOn);
+  const cardTotals = useCardTotals(period, cardsOn);
+  const tab: Tab = type === 'cards' && !cardsOn ? 'expense' : type;
 
   const byId = new Map((categories.data ?? []).map((c) => [c.id, c]));
   const listType: TransactionType = type === 'income' ? 'income' : 'expense';
@@ -111,12 +119,19 @@ export default function StatsScreen() {
         : `${dayMonthShort(period.start)} – ${dayMonthShort(period.end)}`;
 
   // Planned vs spent only in the monthly view (docs/spec.md "Screens").
-  const tabs: Tab[] = view === 'monthly' ? ['expense', 'income', 'balance', 'plan'] : ['expense', 'income', 'balance'];
+  const tabs: Tab[] = [
+    'expense',
+    'income',
+    'balance',
+    ...(view === 'monthly' ? (['plan'] as const) : []),
+    ...(cardsOn ? (['cards'] as const) : []),
+  ];
   const tabLabels: Record<Tab, string> = {
     expense: 'stats.expenses',
     income: 'stats.income',
     balance: 'stats.balance',
     plan: 'stats.plan',
+    cards: 'cards.tab',
   };
 
   const back = 'chevron-left';
@@ -173,7 +188,7 @@ export default function StatsScreen() {
         className="mb-3 mt-1 flex-grow-0"
         contentContainerClassName="grow flex-row justify-center gap-2">
         {tabs.map((option) => {
-          const selected = type === option;
+          const selected = tab === option;
           return (
             <PressScale
               key={option}
@@ -201,6 +216,19 @@ export default function StatsScreen() {
             void deposits.refetch();
           }}
         />
+      ) : tab === 'cards' ? (
+        cards.isLoading || cardTotals.isLoading ? (
+          <Loading />
+        ) : cards.isError || cardTotals.isError ? (
+          <ErrorState
+            onRetry={() => {
+              void cards.refetch();
+              void cardTotals.refetch();
+            }}
+          />
+        ) : (
+          <CardStats cards={cards.data ?? []} totals={cardTotals.data ?? []} />
+        )
       ) : type === 'plan' ? (
         <PlanVsSpent categories={categories.data ?? []} totals={totals.data ?? []} />
       ) : type === 'balance' ? (

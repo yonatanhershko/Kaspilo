@@ -1,4 +1,6 @@
 import type {
+  Card,
+  CardTotal,
   Category,
   CategoryTotal,
   Goal,
@@ -70,6 +72,8 @@ const keys = {
   settings: ['settings'] as const,
   wallets: ['wallets'] as const,
   categories: (w: string) => ['categories', w] as const,
+  cards: (w: string) => ['cards', w] as const,
+  cardTotals: (w: string, p: Period) => ['cardTotals', w, p.start, p.end] as const,
   totals: (w: string, p: Period) => ['totals', w, p.start, p.end] as const,
   transactions: (w: string, p: Period | null, categoryId?: string) =>
     ['transactions', w, p?.start ?? 'all', p?.end ?? 'all', categoryId ?? 'all'] as const,
@@ -84,6 +88,7 @@ function useInvalidateMoney() {
   return () =>
     Promise.all([
       client.invalidateQueries({ queryKey: ['totals'] }),
+      client.invalidateQueries({ queryKey: ['cardTotals'] }),
       client.invalidateQueries({ queryKey: ['transactions'] }),
       client.invalidateQueries({ queryKey: ['history'] }),
     ]);
@@ -124,7 +129,7 @@ export function useWallets(enabled = true) {
 }
 
 export type WalletPatch = Partial<
-  Pick<Wallet, 'name' | 'color' | 'icon' | 'sort_order' | 'month_start_day' | 'overall_budget'>
+  Pick<Wallet, 'name' | 'color' | 'icon' | 'sort_order' | 'month_start_day' | 'overall_budget' | 'cards_enabled'>
 >;
 
 export function useUpdateWallet() {
@@ -277,6 +282,93 @@ export function useRemoveCategory() {
     },
     onSuccess: () => client.invalidateQueries({ queryKey: ['categories'] }),
   });
+}
+
+// ---- credit cards (docs/spec.md "Credit cards") -----------------------------
+
+/** The wallet's cards, archived ones too (history and stats still name them). */
+export function useCards(enabled = true) {
+  const wallet = useWalletId();
+  return useQuery({
+    queryKey: keys.cards(wallet),
+    enabled,
+    queryFn: async () =>
+      unwrap<Card[]>(
+        await supabase.from('cards').select('*').eq('wallet_id', wallet).order('sort_order').order('created_at'),
+      ),
+  });
+}
+
+export function useSaveCard() {
+  const client = useQueryClient();
+  const wallet = useWalletId();
+  return useMutation({
+    mutationFn: async (input: { id?: string; name?: string; color?: string; sort_order?: number }) => {
+      const { id, ...fields } = input;
+      if (id) {
+        return unwrap<Card>(await supabase.from('cards').update(fields).eq('id', id).select().single());
+      }
+      if (!fields.name || !fields.color) throw new Error('name and color are required');
+      return unwrap<Card>(
+        await supabase
+          .from('cards')
+          .insert({ wallet_id: wallet, name: fields.name, color: fields.color, sort_order: fields.sort_order ?? 999 })
+          .select()
+          .single(),
+      );
+    },
+    onSuccess: () => client.invalidateQueries({ queryKey: ['cards'] }),
+  });
+}
+
+/** Remove a card: one used by a transaction or a repeat is archived, an unused one deleted. */
+export function useRemoveCard() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const used = await supabase.from('transactions').select('id', { count: 'exact', head: true }).eq('card_id', id);
+      if (used.error) throw new Error(used.error.message);
+      if ((used.count ?? 0) === 0) {
+        const removed = await supabase.from('cards').delete().eq('id', id);
+        if (!removed.error) return 'deleted' as const;
+      }
+      unwrap(await supabase.from('cards').update({ archived: true }).eq('id', id).select());
+      return 'archived' as const;
+    },
+    onSuccess: () => client.invalidateQueries({ queryKey: ['cards'] }),
+  });
+}
+
+/** Expenses per card in a period (card_id null = no card). */
+export function useCardTotals(period: Period, enabled = true) {
+  const wallet = useWalletId();
+  const pending = useWalletOutbox(wallet);
+  const query = useQuery({
+    queryKey: keys.cardTotals(wallet, period),
+    enabled,
+    queryFn: async () =>
+      unwrap<CardTotal[]>(
+        await supabase.rpc('card_totals', { p_wallet_id: wallet, p_from: period.start, p_to: period.end }),
+      ),
+  });
+  // Not yet sent ones count at once, like the category totals.
+  const { start, end } = period;
+  const data = useMemo(() => {
+    if (!query.data) return query.data;
+    const extra = pending.filter((x) => x.state === 'queued' && x.type === 'expense' && x.date >= start && x.date <= end);
+    if (extra.length === 0) return query.data;
+    const next = query.data.map((t) => ({ ...t }));
+    for (const tx of extra) {
+      const card = tx.card_id ?? null;
+      const hit = next.find((t) => t.card_id === card);
+      if (hit) {
+        hit.total += tx.amount;
+        hit.count += 1;
+      } else next.push({ card_id: card, total: tx.amount, count: 1 });
+    }
+    return next;
+  }, [query.data, pending, start, end]);
+  return { ...query, data };
 }
 
 // ---- totals and transactions ------------------------------------------------
@@ -503,6 +595,8 @@ export type TransactionInput = {
   description: string;
   date: string;
   category_id: string;
+  /** Which credit card paid; null or left out = none. */
+  card_id?: string | null;
   repeat: Repeat;
   /** Only for a plain one: the row's id, made by the caller so it can undo it. */
   id?: string;
@@ -525,6 +619,7 @@ export function useAddTransaction() {
             p_amount: input.amount,
             p_frequency: input.repeat.frequency,
             p_start_date: input.date,
+            ...(input.card_id ? { p_card_id: input.card_id } : {}),
           }),
         );
       } else if (input.repeat.kind === 'installments') {
@@ -536,6 +631,7 @@ export function useAddTransaction() {
             p_total: input.amount,
             p_count: input.repeat.count,
             p_first_date: input.date,
+            ...(input.card_id ? { p_card_id: input.card_id } : {}),
           }),
         );
       } else {
@@ -548,6 +644,7 @@ export function useAddTransaction() {
           description,
           date: input.date,
           category_id: input.category_id,
+          ...(input.card_id ? { card_id: input.card_id } : {}),
         };
         if (!(await isOnline())) {
           enqueue(row);
@@ -575,6 +672,8 @@ export function useUpdateTransaction() {
       description: string;
       date: string;
       category_id: string;
+      /** Left out = unchanged (the wallet's cards are switched off). */
+      card_id?: string | null;
     }) => {
       const { id, ...fields } = input;
       unwrap(

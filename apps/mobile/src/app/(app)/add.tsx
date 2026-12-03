@@ -7,11 +7,12 @@ import {
   todayISO,
 } from '@kaspilo/shared';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Keyboard, KeyboardAvoidingView, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { CardPicker } from '@/components/CardPicker';
 import { CategoryGrid } from '@/components/CategoryGrid';
 import { AmountField } from '@/components/ui/AmountField';
 import { AppText } from '@/components/ui/AppText';
@@ -27,10 +28,12 @@ import { useAuth } from '@/auth/AuthProvider';
 import { useRowAlign } from '@/i18n';
 import { useKeyboardVisible } from '@/lib/keyboard';
 import { OfflineError, saveErrorKey } from '@/lib/network';
+import { loadLastCard, saveLastCard } from '@/lib/preferences';
 import { noteTransactionSaved } from '@/lib/review';
 import {
   type Repeat,
   useAddTransaction,
+  useCards,
   useCategories,
   useSettings,
   useTransaction,
@@ -78,11 +81,15 @@ export default function AddTransactionSheet() {
   const { wallet } = useWallet();
   const userId = useAuth().session?.user.id;
   const walletName = useWalletName()(wallet);
+  // Credit cards (docs/spec.md "Credit cards"): only when the wallet has them switched on.
+  const cardsOn = wallet.cards_enabled;
+  const cards = useCards(cardsOn);
 
   const [amount, setAmount] = useState('');
   const [description, setDescription] = useState('');
   const [date, setDate] = useState(todayISO());
   const [categoryId, setCategoryId] = useState<string | null>(params.categoryId ?? null);
+  const [cardId, setCardId] = useState<string | null>(null);
   const [repeat, setRepeat] = useState<RepeatChoice>('none');
   const [count, setCount] = useState('3');
   const [pickingDate, setPickingDate] = useState(false);
@@ -103,7 +110,21 @@ export default function AddTransactionSheet() {
     setDescription(loaded.description);
     setDate(loaded.date);
     setCategoryId(loaded.category_id);
+    setCardId(loaded.card_id ?? null);
   }
+
+  // A new one starts with the card used last in this wallet on this phone (if still there).
+  const cardList = cards.data;
+  useEffect(() => {
+    if (params.id || !cardsOn || !cardList) return;
+    let live = true;
+    void loadLastCard(wallet.id).then((last) => {
+      if (live && last && cardList.some((c) => c.id === last && !c.archived)) setCardId((now) => now ?? last);
+    });
+    return () => {
+      live = false;
+    };
+  }, [params.id, cardsOn, cardList, wallet.id]);
 
   // A tapped purchase notification (docs/spec.md "Purchase detected"): fill amount and merchant
   // once, after the user's currency is known (no conversion). Never a category.
@@ -139,7 +160,15 @@ export default function AddTransactionSheet() {
     setError(null);
     try {
       if (isEdit && params.id) {
-        await update.mutateAsync({ id: params.id, amount: minor, description, date, category_id: categoryId });
+        await update.mutateAsync({
+          id: params.id,
+          amount: minor,
+          description,
+          date,
+          category_id: categoryId,
+          // Cards switched off: the field is hidden, so leave the stored card as it is.
+          ...(cardsOn ? { card_id: cardId } : {}),
+        });
       } else {
         const repeatInput: Repeat =
           repeat === 'none'
@@ -153,8 +182,10 @@ export default function AddTransactionSheet() {
           description,
           date,
           category_id: categoryId,
+          card_id: cardsOn ? cardId : null,
           repeat: repeatInput,
         });
+        if (cardsOn) void saveLastCard(wallet.id, cardId);
         // Offline adds count once the server has them, not on the phone.
         if (userId && outcome === 'saved') void noteTransactionSaved(userId);
       }
@@ -243,6 +274,17 @@ export default function AddTransactionSheet() {
                   />
                 )}
               </View>
+
+              {cardsOn && (
+                <CardPicker
+                  cards={cards.data ?? []}
+                  selectedId={cardId}
+                  onSelect={(id) => {
+                    Keyboard.dismiss();
+                    setCardId(id);
+                  }}
+                />
+              )}
 
               <TextField
                 label={t('add.description')}

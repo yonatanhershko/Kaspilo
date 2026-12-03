@@ -25,6 +25,8 @@ export type QueuedTransaction = {
   description: string;
   date: string;
   category_id: string;
+  /** Which credit card paid (docs/spec.md "Credit cards"); kept while offline. */
+  card_id?: string | null;
   created_at: string;
   state: 'queued' | 'rejected';
 };
@@ -90,7 +92,7 @@ export function useOutbox(): QueuedTransaction[] {
 
 export function asListed(tx: QueuedTransaction): ListedTransaction {
   const { state, ...row } = tx;
-  return { ...row, user_id: owner ?? '', recurring_rule_id: null, sync: state };
+  return { ...row, card_id: row.card_id ?? null, user_id: owner ?? '', recurring_rule_id: null, sync: state };
 }
 
 /**

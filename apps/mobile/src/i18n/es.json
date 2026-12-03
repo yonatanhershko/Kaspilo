@@ -145,6 +145,25 @@
       "installments": "Los pagos deben ser entre 2 y 120"
     }
   },
+  "cards": {
+    "title": "Tarjetas de crédito",
+    "switch": "Seguir por tarjeta de crédito",
+    "switchHint": "En la cartera {{name}}. Desactivar lo oculta todo; no se borra nada.",
+    "on": "Activado",
+    "off": "Desactivado",
+    "empty": "Aún no hay tarjetas. Añade la primera.",
+    "add": "Nueva tarjeta",
+    "edit": "Editar tarjeta",
+    "name": "Nombre de la tarjeta",
+    "nameRequired": "Escribe un nombre para la tarjeta",
+    "limit": "Hasta {{count}} tarjetas por cartera",
+    "privacy": "Solo un nombre y un color. Nunca el número de tarjeta.",
+    "removeBody": "Si tiene movimientos, se oculta y siguen en el historial y las estadísticas.",
+    "none": "Sin tarjeta",
+    "pick": "Tarjeta",
+    "tab": "Tarjetas",
+    "statsEmpty": "No hay gastos en este periodo."
+  },
   "categories": {
     "unknown": "Sin categoría",
     "name": "Nombre de la categoría",
@@ -266,6 +285,7 @@
     "loadingMore": "Cargando más movimientos"
   },
   "export": {
+    "card": "Tarjeta",
     "button": "Exportar a Excel (CSV)",
     "date": "Fecha",
     "type": "Tipo",
