@@ -247,7 +247,7 @@ A label for which card paid. Never changes a total, budget or balance.
   - Planned = the sum of the monthly budgets of the wallet's expense categories (not archived). The overall monthly budget is not part of it.
   - Spent = all expenses of the budget month, the same number as the Expenses tab.
   - Top: "₪X spent of ₪Y planned (Z%)", percent rounded half-up to 1 decimal. A donut: spent and left of the plan; over the plan the ring is full in the soft red and the center shows how much over.
-  - Under it: each category with a budget, spent / budget with a bar (soft red when over), then the categories with spending but no budget, spent only.
+  - Under it: each category with a budget, spent / budget with a bar (soft red when over). Categories without a budget are not listed in this tab (owner 2026-12-03).
   - Previous months use today's budgets (budgets keep no history). (Claude's note)
   - No category has a budget: "Set a budget for a category" with a button to the category list.
   - Tab order: Expenses, Income, Balance, Planned vs spent, Cards (when on). If they do not fit on one line, the row wraps onto a second line (not a sideways scroll, which would turn the main tab).

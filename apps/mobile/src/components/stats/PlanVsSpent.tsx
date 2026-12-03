@@ -28,9 +28,6 @@ export function PlanVsSpent({ categories, totals }: { categories: Category[]; to
   const spent = [...spentBy.values()].reduce((a, b) => a + b, 0);
   const budgeted = categories.filter((c) => c.type === 'expense' && !c.archived && c.monthly_budget !== null);
   const plan = budgeted.reduce((a, c) => a + (c.monthly_budget ?? 0), 0);
-  const unbudgeted = categories
-    .filter((c) => c.type === 'expense' && !budgeted.includes(c) && (spentBy.get(c.id) ?? 0) > 0)
-    .sort((a, b) => (spentBy.get(b.id) ?? 0) - (spentBy.get(a.id) ?? 0));
 
   if (budgeted.length === 0) {
     return (
@@ -93,28 +90,6 @@ export function PlanVsSpent({ categories, totals }: { categories: Category[]; to
           );
         })}
       </View>
-
-      {unbudgeted.length > 0 && (
-        <>
-          <AppText weight="medium" className="mb-2 mt-5 text-[16px]">
-            {t('stats.noBudget')}
-          </AppText>
-          <View className="rounded-xl border border-border bg-surface px-4 py-1">
-            {unbudgeted.map((category, index) => (
-              <View
-                key={category.id}
-                className={`min-h-[48px] items-center gap-3 ${align.row} ${index > 0 ? 'border-t border-border' : ''}`}>
-                <AppText className="flex-1 text-[15px]" numberOfLines={1}>
-                  {nameOf(category)}
-                </AppText>
-                <AppText weight="medium" className="text-[15px]">
-                  {money.format(spentBy.get(category.id) ?? 0)}
-                </AppText>
-              </View>
-            ))}
-          </View>
-        </>
-      )}
     </>
   );
 }

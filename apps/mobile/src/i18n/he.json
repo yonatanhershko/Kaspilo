@@ -210,7 +210,6 @@
     "planOf": "מתוך {{plan}}",
     "planOver": "מעל התכנון",
     "planSummary": "יצאו {{spent}} מתוך {{plan}} מתוכנן ({{percent}}%)",
-    "noBudget": "ללא תקציב",
     "planEmpty": "הגדירו תקציב לקטגוריה כדי לראות כמה יצא מול התכנון.",
     "planEmptyButton": "לקטגוריות",
     "monthly": "חודשי",

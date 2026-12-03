@@ -210,7 +210,6 @@
     "planOf": "de {{plan}}",
     "planOver": "por encima de lo previsto",
     "planSummary": "Gastado {{spent}} de {{plan}} previsto ({{percent}}%)",
-    "noBudget": "Sin presupuesto",
     "planEmpty": "Pon un presupuesto a una categoría para ver el gasto frente a lo previsto.",
     "planEmptyButton": "A categorías",
     "monthly": "Mensual",
