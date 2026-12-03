@@ -450,6 +450,8 @@
       "manualNote": "Unos pasos más, aproximadamente un minuto"
     },
     "guide": {
+      "limitTitle": "La captura automática requiere iOS 27 o posterior",
+      "limitBody": "Esta es la configuración manual para iOS 26. Puede que los datos de la compra no lleguen completos y tengas que completarlos a mano.",
       "stepOf": "Paso {{n}} de {{total}}",
       "next": "Siguiente",
       "back": "Atrás",

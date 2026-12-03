@@ -304,6 +304,19 @@ function Note({ icon, title, body }: { icon: string; title: string; body: string
   );
 }
 
+/** Soft accent card: automatic capture needs iOS 27; the manual path may miss details. */
+function ManualLimitNote() {
+  const { t } = useTranslation();
+  return (
+    <View accessible className="gap-1 rounded-2xl bg-accent/20 p-4">
+      <AppText weight="bold" className="text-[16px]">
+        {t('purchaseSetup.guide.limitTitle')}
+      </AppText>
+      <AppText className="text-[14px] leading-[20px]">{t('purchaseSetup.guide.limitBody')}</AppText>
+    </View>
+  );
+}
+
 function Caption({ children }: { children: string }) {
   return (
     <AppText tone="muted" className="-mt-2 text-center text-[13px]">
@@ -865,6 +878,9 @@ function Done({ onFinish }: { onFinish: () => void }) {
         title={t('purchaseSetup.done.title')}
         body={t(Platform.OS === 'android' ? 'purchaseSetup.done.bodyAndroid' : 'purchaseSetup.done.bodyIos')}
       />
+      {/* Below iOS 27 only the manual path exists, and it may get the purchase without all
+          its details (docs/spec.md "Purchase detected", owner 2026-12-03). */}
+      {Platform.OS === 'ios' && iosMajor < 27 && <ManualLimitNote />}
     </Shell>
   );
 }
