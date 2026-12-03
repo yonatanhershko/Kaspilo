@@ -250,7 +250,7 @@ A label for which card paid. Never changes a total, budget or balance.
   - Under it: each category with a budget, spent / budget with a bar (soft red when over), then the categories with spending but no budget, spent only.
   - Previous months use today's budgets (budgets keep no history). (Claude's note)
   - No category has a budget: "Set a budget for a category" with a button to the category list.
-  - Tab order: Expenses, Income, Balance, Planned vs spent, Cards (when on). If they do not fit on a small phone, the tab row scrolls sideways (layout chosen at build).
+  - Tab order: Expenses, Income, Balance, Planned vs spent, Cards (when on). If they do not fit on one line, the row wraps onto a second line (not a sideways scroll, which would turn the main tab).
 - Goals: cards with target, saved, progress bar, deposit button.
 - More: account, language, theme, currency, wallets, budget month start and overall budget (of the current wallet), notifications, history + Excel export, delete account, sign out, About (last row).
 - Home cards intro (owner 2026-11-18): the first time home shows after the app launches, its cards (expense categories, then savings, then income, top to bottom) appear one after another: each fades in and rises 12 px over 0.45 s, the next starts 0.1 s later, all done within 1 s (the gap shrinks when there are many). Not again on tab or wallet switch, refresh or a new transaction. With "reduce motion" they show at once. No effect on any amount.

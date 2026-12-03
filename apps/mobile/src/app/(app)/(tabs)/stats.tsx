@@ -10,7 +10,7 @@ import {
 } from '@kaspilo/shared';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Donut } from '@/components/Donut';
 import { CardStats } from '@/components/stats/CardStats';
@@ -182,11 +182,9 @@ export default function StatsScreen() {
         </PressScale>
       </View>
 
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        className="mb-3 mt-1 flex-grow-0"
-        contentContainerClassName="grow flex-row justify-center gap-2">
+      {/* Wraps onto a second line instead of scrolling: a sideways swipe here would turn
+          the main tab (docs/spec.md "Swipe between the main tabs"). */}
+      <View className="mb-3 mt-1 flex-row flex-wrap justify-center gap-2">
         {tabs.map((option) => {
           const selected = tab === option;
           return (
@@ -195,7 +193,7 @@ export default function StatsScreen() {
               accessibilityRole="button"
               accessibilityState={{ selected }}
               onPress={() => setType(option)}
-              className={`min-h-[44px] justify-center rounded-full border px-5 ${
+              className={`min-h-[44px] justify-center rounded-full border px-4 ${
                 selected ? 'border-primary bg-leaf-light' : 'border-border bg-surface'
               }`}>
               <AppText weight={selected ? 'medium' : 'regular'} className="text-[14px]">
@@ -204,7 +202,7 @@ export default function StatsScreen() {
             </PressScale>
           );
         })}
-      </ScrollView>
+      </View>
 
       {totals.isLoading || categories.isLoading || deposits.isLoading ? (
         <Loading />
