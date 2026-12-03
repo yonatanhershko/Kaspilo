@@ -187,6 +187,13 @@
     "empty": "No transactions yet."
   },
   "stats": {
+    "plan": "Planned vs spent",
+    "planOf": "of {{plan}}",
+    "planOver": "over the plan",
+    "planSummary": "{{spent}} spent of {{plan}} planned ({{percent}}%)",
+    "noBudget": "No budget",
+    "planEmpty": "Set a budget for a category to see spending against the plan.",
+    "planEmptyButton": "To categories",
     "monthly": "Monthly",
     "yearly": "Yearly",
     "expenses": "Expenses",

@@ -10,9 +10,10 @@ import {
 } from '@kaspilo/shared';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import { Donut } from '@/components/Donut';
+import { PlanVsSpent } from '@/components/stats/PlanVsSpent';
 import { AppText } from '@/components/ui/AppText';
 import { Icon } from '@/components/ui/Icon';
 import { Screen } from '@/components/ui/Screen';
@@ -27,7 +28,7 @@ import { useCountUp } from '@/lib/useCountUp';
 import { WalletSwitcher } from '@/components/wallet/WalletSwitcher';
 
 type View_ = 'monthly' | 'yearly';
-type Tab = TransactionType | 'balance';
+type Tab = TransactionType | 'balance' | 'plan';
 
 export default function StatsScreen() {
   const { t } = useTranslation();
@@ -54,7 +55,7 @@ export default function StatsScreen() {
   const previousTotals = useCategoryTotals(previous);
 
   const byId = new Map((categories.data ?? []).map((c) => [c.id, c]));
-  const listType: TransactionType = type === 'balance' ? 'expense' : type;
+  const listType: TransactionType = type === 'income' ? 'income' : 'expense';
   const rows = (totals.data ?? [])
     .filter((x) => x.type === listType)
     .sort((a, b) => b.total - a.total)
@@ -109,6 +110,15 @@ export default function StatsScreen() {
         ? monthYear(period.start)
         : `${dayMonthShort(period.start)} – ${dayMonthShort(period.end)}`;
 
+  // Planned vs spent only in the monthly view (docs/spec.md "Screens").
+  const tabs: Tab[] = view === 'monthly' ? ['expense', 'income', 'balance', 'plan'] : ['expense', 'income', 'balance'];
+  const tabLabels: Record<Tab, string> = {
+    expense: 'stats.expenses',
+    income: 'stats.income',
+    balance: 'stats.balance',
+    plan: 'stats.plan',
+  };
+
   const back = 'chevron-left';
   const forward = 'chevron-right';
 
@@ -126,6 +136,8 @@ export default function StatsScreen() {
         onChange={(v) => {
           setView(v);
           setOffset(0);
+          // Planned vs spent is monthly only (budgets are monthly): yearly goes to Expenses.
+          if (v === 'yearly' && type === 'plan') setType('expense');
         }}
         options={[
           { value: 'monthly', label: t('stats.monthly') },
@@ -155,8 +167,12 @@ export default function StatsScreen() {
         </PressScale>
       </View>
 
-      <View className="mb-3 mt-1 flex-row justify-center gap-2">
-        {(['expense', 'income', 'balance'] as const).map((option) => {
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        className="mb-3 mt-1 flex-grow-0"
+        contentContainerClassName="grow flex-row justify-center gap-2">
+        {tabs.map((option) => {
           const selected = type === option;
           return (
             <PressScale
@@ -168,12 +184,12 @@ export default function StatsScreen() {
                 selected ? 'border-primary bg-leaf-light' : 'border-border bg-surface'
               }`}>
               <AppText weight={selected ? 'medium' : 'regular'} className="text-[14px]">
-                {t(option === 'expense' ? 'stats.expenses' : option === 'income' ? 'stats.income' : 'stats.balance')}
+                {t(tabLabels[option])}
               </AppText>
             </PressScale>
           );
         })}
-      </View>
+      </ScrollView>
 
       {totals.isLoading || categories.isLoading || deposits.isLoading ? (
         <Loading />
@@ -185,6 +201,8 @@ export default function StatsScreen() {
             void deposits.refetch();
           }}
         />
+      ) : type === 'plan' ? (
+        <PlanVsSpent categories={categories.data ?? []} totals={totals.data ?? []} />
       ) : type === 'balance' ? (
         <>
           <View className="items-center">
@@ -244,7 +262,7 @@ export default function StatsScreen() {
         <>
           <View className="items-center">
             <Donut
-              introKey={`stats.${type}`}
+              introKey={`stats.${listType}`}
               slices={rows.map((r) => ({
                 key: r.category_id,
                 value: r.total,
