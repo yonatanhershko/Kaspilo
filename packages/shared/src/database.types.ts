@@ -130,6 +130,25 @@ export type SubscriptionReport = {
   months: { month: string; cancelled: number; refunded: number }[];
 };
 
+/** One day's activity statuses (docs/spec.md "Analytics" → Activity). Counts only. */
+export type ActivityCounts = { active: number; fading: number; inactive: number; never_started: number };
+
+/** admin_activity_report: today live, the last months, month cohorts. */
+export type ActivityReport = {
+  today: ActivityCounts & { day: string };
+  months: (Partial<ActivityCounts> & {
+    month: string;
+    /** This month: statuses are today's and churn is so far. */
+    partial: boolean;
+    mau: number | null;
+    /** Users active the month before. */
+    base: number | null;
+    /** Of those, how many did not open the app this month. */
+    churned: number | null;
+  })[];
+  cohorts: { month: string; users: number; m1: number | null; m3: number | null; m6: number | null; m12: number | null }[];
+};
+
 /** Events the app sends. sign-up completed is recorded by the database itself. */
 export type AnalyticsEventName = 'first_open' | 'signup_started' | 'first_app_entry' | 'app_open' | 'paywall_viewed';
 
@@ -410,6 +429,7 @@ export type Database = {
       admin_dashboard_stats: { Args: Record<never, never>; Returns: DashboardStats };
       admin_analytics: { Args: { p_from: string; p_to: string }; Returns: AnalyticsReport };
       admin_subscription_report: { Args: { p_from: string; p_to: string }; Returns: SubscriptionReport };
+      admin_activity_report: { Args: { p_months?: number }; Returns: ActivityReport };
       track_event: {
         Args: {
           p_name: AnalyticsEventName;

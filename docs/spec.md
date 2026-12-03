@@ -358,6 +358,16 @@ Product analytics: growth, use and engagement. Never the users' money: no amount
 - Platform (owner 2026-11-18): active users and first opens are split iPhone / Android. A user seen on both in the range counts once, by the device of their last app open. The CSV has `dau_ios` and `dau_android` per day.
 - "Signed up but did not start": got access, and no transaction added in the 7 days after first app entry (only "any transaction exists", never amounts).
 - Retention D1 / D7 / D30: cohort = day of first app entry; Dn = share of the cohort with an `app_open` exactly n days later. Always shown with the count ("3 of 8").
+- **Activity (owner 2026-12-04, for showing growth over years):** every user with access is in exactly one status on a day:
+  - **Never started:** has not saved any transaction yet (checked first).
+  - **Active:** opened the app in the 7 days up to that day.
+  - **Fading:** last open 8–30 days before.
+  - **Inactive:** last open more than 30 days before.
+  - "With access" on a past day: got access on or before it and the account was active then (expiry on or after that day). Admins and test users are not counted.
+  - A count per status is saved every day and kept forever (numbers only), since a past status cannot be worked out later. History starts from the events still kept (25 months); before that there is none.
+  - **Monthly churn:** of the users who opened the app in a month, the share with no open in the next month. The current month is marked "so far".
+  - **Month cohorts:** users by the month of their first app entry; how many opened the app 1, 3, 6 and 12 months later (shown once that month has ended).
+  - Admin Analytics page, "Activity" block: today's four counts with their definitions, a stacked bar chart of the four statuses per month (last 12 months), a monthly table (statuses at month end, MAU, churn) with its own CSV download, and the month-cohort table. (layout chosen by Claude)
 - Days are Israel time (Asia/Jerusalem).
 - Admins and dev test users are not counted anywhere.
 - Account deletion deletes the user's events. Daily totals (numbers only, no user ids) are kept forever, so past charts do not change.

@@ -1,5 +1,6 @@
 import type {
   AccessMonths,
+  ActivityReport,
   AccessPlan,
   DashboardStats,
   NotificationCatalogItem,
@@ -112,6 +113,13 @@ export async function fetchHistory(userId: string): Promise<SubscriptionEvent[]>
 
 export async function fetchSubscriptionReport(from: string, to: string): Promise<SubscriptionReport> {
   const { data, error } = await supabase.rpc("admin_subscription_report", { p_from: from, p_to: to });
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+/** Activity statuses, monthly churn and month cohorts (docs/spec.md "Analytics" → Activity). */
+export async function fetchActivityReport(months = 12): Promise<ActivityReport> {
+  const { data, error } = await supabase.rpc("admin_activity_report", { p_months: months });
   if (error) throw new Error(error.message);
   return data;
 }
