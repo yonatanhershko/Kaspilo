@@ -13,8 +13,8 @@ import { useTheme } from '@/theme/ThemeProvider';
 
 /**
  * Stats → "Planned vs spent" (docs/spec.md "Screens", owner 2026-12-03). Monthly only.
- * Planned = the sum of the category budgets (not the overall budget); spent = all expenses
- * of the month, the same number as the Expenses tab. Budgets keep no history, so an older
+ * Planned = the sum of the category budgets (not the overall budget); spent = what went out
+ * in those same categories only (owner 2026-12-03). Budgets keep no history, so an older
  * month is measured against today's budgets.
  */
 export function PlanVsSpent({ categories, totals }: { categories: Category[]; totals: CategoryTotal[] }) {
@@ -25,9 +25,9 @@ export function PlanVsSpent({ categories, totals }: { categories: Category[]; to
   const { colors } = useTheme();
 
   const spentBy = new Map(totals.filter((x) => x.type === 'expense').map((x) => [x.category_id, x.total]));
-  const spent = [...spentBy.values()].reduce((a, b) => a + b, 0);
   const budgeted = categories.filter((c) => c.type === 'expense' && !c.archived && c.monthly_budget !== null);
   const plan = budgeted.reduce((a, c) => a + (c.monthly_budget ?? 0), 0);
+  const spent = budgeted.reduce((a, c) => a + (spentBy.get(c.id) ?? 0), 0);
 
   if (budgeted.length === 0) {
     return (

@@ -39,7 +39,7 @@ export default function TodayScreen() {
   const { period, today } = useCurrentPeriod();
   const { wallet } = useWallet();
   const categories = useCategories();
-  const totals = useCategoryTotals(period, today);
+  const totals = useCategoryTotals(period);
   const goals = useGoals();
   const deposits = useGoalDepositsInPeriod(period);
   // Added offline and refused by the server: the user must retry or delete them (History).

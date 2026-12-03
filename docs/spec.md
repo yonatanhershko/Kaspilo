@@ -245,7 +245,7 @@ A label for which card paid. Never changes a total, budget or balance.
 - Stats: monthly / yearly, expense / income, previous / next period, donut with total in the center, legend with percent and sum, change versus the previous period.
 - **Stats → "Planned vs spent" tab** (owner 2026-12-03): monthly only. In the yearly view the tab is not shown; switching to yearly while on it moves to the Expenses tab.
   - Planned = the sum of the monthly budgets of the wallet's expense categories (not archived). The overall monthly budget is not part of it.
-  - Spent = all expenses of the budget month, the same number as the Expenses tab.
+  - Spent = what went out this budget month in those same budgeted categories only (owner 2026-12-03, was all expenses). Spending in categories without a budget is not part of this tab.
   - Top: "₪X spent of ₪Y planned (Z%)", percent rounded half-up to 1 decimal. A donut: spent and left of the plan; over the plan the ring is full in the soft red and the center shows how much over.
   - Under it: each category with a budget, spent / budget with a bar (soft red when over). Categories without a budget are not listed in this tab (owner 2026-12-03).
   - Previous months use today's budgets (budgets keep no history). (Claude's note)

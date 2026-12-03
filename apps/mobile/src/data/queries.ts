@@ -373,8 +373,11 @@ export function useCardTotals(period: Period, enabled = true) {
 
 // ---- totals and transactions ------------------------------------------------
 
-/** `today` (home only) also brings each category's last save time, for the card order. */
-export function useCategoryTotals(period: Period, today?: string) {
+/**
+ * Sums per category, with each one's last save time (home card order). Home and Stats share
+ * this cache entry, so every fetch must ask for the same thing: always send today.
+ */
+export function useCategoryTotals(period: Period) {
   const wallet = useWalletId();
   const pending = useWalletOutbox(wallet);
   const query = useQuery({
@@ -385,7 +388,7 @@ export function useCategoryTotals(period: Period, today?: string) {
           p_wallet_id: wallet,
           p_from: period.start,
           p_to: period.end,
-          ...(today ? { p_today: today } : {}),
+          p_today: todayISO(),
         }),
       ),
   });
