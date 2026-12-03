@@ -28,7 +28,7 @@ check("number 1e-5 -> nil", n(0.00001) == nil)
 check("number 1e16 -> nil", n(1e16) == nil)
 check("NaN / infinity -> nil", R.walletAmount(fromNumber: .nan) == nil && R.walletAmount(fromNumber: .infinity) == nil)
 // The reminder: a number with no currency shows in the user's currency.
-let texts = #"{"title":"Purchase detected","withAmount":"{{amount}} at {{merchant}}. Add it?","merchantOnly":"Purchase at {{merchant}}. Add it?","genericTitle":"G","genericBody":"GB"}"#
+let texts = #"{"title":"Purchase detected","withAmount":"{{amount}} at {{merchant}}. Add it?","merchantOnly":"Purchase at {{merchant}}. Add it?","amountOnly":"A purchase of {{amount}}. Add it?","genericTitle":"G","genericBody":"GB"}"#
 func setState(_ cur: String) { UserDefaults.standard.set(#"{"enabled":true,"accessUntil":null,"currency":"\#(cur)","texts":\#(texts)}"#, forKey: R.stateKey) }
 setState("ILS")
 let r1 = R.request(price: R.walletAmount(fromNumber: 45.9), amount: nil, merchant: "Shufersal")
@@ -42,6 +42,19 @@ let r4 = R.request(price: R.walletAmount(fromNumber: -20), amount: nil, merchant
 check("reminder: refund -> none", r4 == nil)
 let r5 = R.request(price: nil, amount: nil, merchant: nil)
 check("reminder: run by hand -> generic", r5?.content.title == "G")
+// Wallet sent the amount but no merchant (incomplete transaction, owner's iPhone 2026-12-01).
+setState("ILS")
+let r6 = R.request(price: R.walletAmount(fromNumber: 45.9), amount: nil, merchant: nil)
+check("reminder: amount, no merchant -> amount only", r6?.content.title == "Purchase detected" && r6?.content.body.hasPrefix("A purchase of ") == true && r6?.content.body.contains("₪ 45.90") == true && r6?.content.userInfo["amountMinor"] as? Int == 4590 && r6?.content.userInfo["merchant"] == nil)
+let r7 = R.request(price: R.walletAmount(fromNumber: 45.9), amount: nil, merchant: "   ")
+check("reminder: blank merchant -> amount only", r7?.content.body.contains("₪ 45.90") == true && r7?.content.userInfo["merchant"] == nil)
+let r8 = R.request(price: nil, amount: "€9.00 with Visa", merchant: nil)
+check("reminder: foreign amount, no merchant -> generic", r8?.content.title == "G")
+// A state from an older app version has no amountOnly text: the generic reminder.
+UserDefaults.standard.set(#"{"enabled":true,"accessUntil":null,"currency":"ILS","texts":{"title":"T","withAmount":"w","merchantOnly":"m","genericTitle":"G","genericBody":"GB"}}"#, forKey: R.stateKey)
+check("reminder: old state, amount only -> generic", R.request(price: R.walletAmount(fromNumber: 45.9), amount: nil, merchant: nil)?.content.title == "G")
+R.noteInput(price: 45.9, amount: nil, merchant: "")
+check("input flags: price only", UserDefaults.standard.string(forKey: R.lastInputKey) == "price=1 merchant=0 text=0")
 UserDefaults.standard.removeObject(forKey: R.stateKey)
 // The text path (iOS 27 shared shortcut) is unchanged.
 if case let .purchase(t, n) = R.read(amount: "₪45.90 with Visa •••• 1234", merchant: "Shufersal") {

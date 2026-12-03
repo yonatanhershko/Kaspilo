@@ -145,6 +145,25 @@
       "installments": "Payments must be between 2 and 120"
     }
   },
+  "cards": {
+    "title": "Credit cards",
+    "switch": "Track by credit card",
+    "switchHint": "In the {{name}} wallet. Off hides it all; nothing is deleted.",
+    "on": "On",
+    "off": "Off",
+    "empty": "No cards yet. Add your first.",
+    "add": "New card",
+    "edit": "Edit card",
+    "name": "Card name",
+    "nameRequired": "Enter a card name",
+    "limit": "Up to {{count}} cards per wallet",
+    "privacy": "Only a name and a color. Never a card number.",
+    "removeBody": "If it has transactions, it's hidden and they stay in history and stats.",
+    "none": "No card",
+    "pick": "Card",
+    "tab": "Cards",
+    "statsEmpty": "No expenses in this period."
+  },
   "categories": {
     "unknown": "No category",
     "name": "Category name",
@@ -170,6 +189,8 @@
     }
   },
   "category": {
+    "addExpense": "+ Expense in {{name}}",
+    "addIncome": "+ Income in {{name}}",
     "spentThisPeriod": "Total this month",
     "setBudget": "Set a monthly budget",
     "changeBudget": "Change budget",
@@ -185,6 +206,12 @@
     "empty": "No transactions yet."
   },
   "stats": {
+    "plan": "Planned vs spent",
+    "planOf": "of {{plan}}",
+    "planOver": "over the plan",
+    "planSummary": "{{spent}} spent of {{plan}} planned ({{percent}}%)",
+    "planEmpty": "Set a budget for a category to see spending against the plan.",
+    "planEmptyButton": "To categories",
     "monthly": "Monthly",
     "yearly": "Yearly",
     "expenses": "Expenses",
@@ -257,6 +284,7 @@
     "loadingMore": "Loading more entries"
   },
   "export": {
+    "card": "Card",
     "button": "Export to Excel (CSV)",
     "date": "Date",
     "type": "Type",
@@ -392,6 +420,7 @@
       "title": "Purchase detected",
       "withAmount": "{{amount}} at {{merchant}}. Add it?",
       "merchantOnly": "Purchase at {{merchant}}. Add it?",
+      "amountOnly": "A purchase of {{amount}}. Add it?",
       "genericTitle": "Hey, we caught a purchase",
       "genericBody": "Let’s add it",
       "channel": "Purchases"

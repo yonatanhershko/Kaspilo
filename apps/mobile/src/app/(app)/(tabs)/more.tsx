@@ -174,6 +174,9 @@ export default function MoreScreen() {
           () => show('budget', overall === null ? '' : amountToInput(overall)),
         ),
         row('shape-outline', t('more.categories'), null, () => router.push('/categories')),
+        row('credit-card-outline', t('cards.title'), wallet.cards_enabled ? t('cards.on') : t('cards.off'), () =>
+          router.push('/cards'),
+        ),
         row('history', t('more.history'), null, () => router.push('/history')),
       ])}
 

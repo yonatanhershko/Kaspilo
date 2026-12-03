@@ -58,6 +58,16 @@ export default function TodayScreen() {
 
   const spentBy = new Map((totals.data ?? []).filter((x) => x.type === 'expense').map((x) => [x.category_id, x.total]));
   const incomeBy = new Map((totals.data ?? []).filter((x) => x.type === 'income').map((x) => [x.category_id, x.total]));
+  // Card order (docs/spec.md "Home card order"): the category that got the transaction saved
+  // last comes first. Ones with no save up to today keep the user's own order, after them.
+  const savedAt = new Map(
+    (totals.data ?? []).map((x) => [`${x.type}:${x.category_id}`, x.last_saved_at ? Date.parse(x.last_saved_at) : 0]),
+  );
+  const newestFirst = (list: Category[]) =>
+    list
+      .map((c, i) => ({ c, i, at: savedAt.get(`${c.type}:${c.id}`) ?? 0 }))
+      .sort((a, b) => b.at - a.at || a.i - b.i)
+      .map((x) => x.c);
   const totalExpense = [...spentBy.values()].reduce((a, b) => a + b, 0);
   const totalIncome = (totals.data ?? []).filter((x) => x.type === 'income').reduce((a, x) => a + x.total, 0);
   const totalSaved = [...(deposits.data?.values() ?? [])].reduce((a, b) => a + b, 0);
@@ -71,13 +81,15 @@ export default function TodayScreen() {
   const overallLeft = overall === null ? null : budgetRemaining(overall, totalExpense);
 
   // Show a category when it has spending this period or a budget to track.
-  const cards = (categories.data ?? [])
-    .filter((c) => c.type === 'expense')
-    .filter((c) => (spentBy.get(c.id) ?? 0) > 0 || (c.monthly_budget !== null && !c.archived));
+  const cards = newestFirst(
+    (categories.data ?? [])
+      .filter((c) => c.type === 'expense')
+      .filter((c) => (spentBy.get(c.id) ?? 0) > 0 || (c.monthly_budget !== null && !c.archived)),
+  );
 
-  const incomeCards = (categories.data ?? [])
-    .filter((c) => c.type === 'income' && (incomeBy.get(c.id) ?? 0) > 0)
-    .sort((a, b) => (incomeBy.get(b.id) ?? 0) - (incomeBy.get(a.id) ?? 0));
+  const incomeCards = newestFirst(
+    (categories.data ?? []).filter((c) => c.type === 'income' && (incomeBy.get(c.id) ?? 0) > 0),
+  );
 
   // Goals that got money this period. Shown apart: deposits are never expenses.
   const depositCards = (goals.data ?? [])
@@ -333,7 +345,7 @@ function CategoryCard({ category, spent }: { category: Category; spent: number }
       accessibilityLabel={summary}
       onPress={() => router.push({ pathname: '/category/[id]', params: { id: category.id } })}
       className={`rounded-xl border p-3 active:opacity-80 ${
-        over ? 'border-danger bg-danger-surface' : 'border-border bg-surface'
+        over ? 'border-danger-border bg-surface' : 'border-border bg-surface'
       }`}>
       <View className={`items-center gap-3 ${align.row}`}>
         <CategoryIcon icon={category.icon} color={category.color} />

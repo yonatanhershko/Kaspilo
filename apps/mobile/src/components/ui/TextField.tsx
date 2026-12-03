@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Platform, TextInput, type TextInputProps, View } from 'react-native';
+import { TextInput, type TextInputProps, View } from 'react-native';
 
 import { useRowAlign } from '@/i18n';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -42,20 +42,6 @@ export function TextField({ label, error, secureTextEntry, ...props }: TextField
   const latinContent =
     !!secureTextEntry || props.keyboardType === 'email-address' || props.textContentType === 'oneTimeCode';
   const direction = typingDirection(props.value, align.he, latinContent);
-  // Android does not re-align a field while it is open, so it is remade (keeping the
-  // keyboard up) when the direction changes. That happens at most on the first letter.
-  const [focused, setFocused] = useState(false);
-  const android = Platform.OS === 'android';
-  const focusProps = {
-    onFocus: (e: Parameters<NonNullable<TextInputProps['onFocus']>>[0]) => {
-      setFocused(true);
-      props.onFocus?.(e);
-    },
-    onBlur: (e: Parameters<NonNullable<TextInputProps['onBlur']>>[0]) => {
-      setFocused(false);
-      props.onBlur?.(e);
-    },
-  };
   const [revealed, setRevealed] = useState(false);
   const borderClass = error ? 'border-danger' : 'border-border';
 
@@ -90,10 +76,7 @@ export function TextField({ label, error, secureTextEntry, ...props }: TextField
           accessibilityLabel={label}
           placeholderTextColor={colors.textMuted}
           className={`min-h-[52px] rounded-lg border bg-surface px-4 font-rubik text-[16px] text-text outline-none ${borderClass}`}
-          key={android ? direction.textAlign : undefined}
           {...props}
-          {...focusProps}
-          autoFocus={props.autoFocus || (android && focused)}
           style={[direction, props.style]}
         />
       )}

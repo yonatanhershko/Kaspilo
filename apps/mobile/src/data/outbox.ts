@@ -25,6 +25,8 @@ export type QueuedTransaction = {
   description: string;
   date: string;
   category_id: string;
+  /** Which credit card paid (docs/spec.md "Credit cards"); kept while offline. */
+  card_id?: string | null;
   created_at: string;
   state: 'queued' | 'rejected';
 };
@@ -90,7 +92,7 @@ export function useOutbox(): QueuedTransaction[] {
 
 export function asListed(tx: QueuedTransaction): ListedTransaction {
   const { state, ...row } = tx;
-  return { ...row, user_id: owner ?? '', recurring_rule_id: null, sync: state };
+  return { ...row, card_id: row.card_id ?? null, user_id: owner ?? '', recurring_rule_id: null, sync: state };
 }
 
 /**
@@ -160,7 +162,10 @@ function handOver(client: QueryClient, tx: QueuedTransaction) {
 }
 
 /** Totals per category with the given transactions added in. */
-export function addToTotals(totals: CategoryTotal[], extra: Pick<QueuedTransaction, 'category_id' | 'type' | 'amount'>[]) {
+export function addToTotals(
+  totals: CategoryTotal[],
+  extra: Pick<QueuedTransaction, 'category_id' | 'type' | 'amount' | 'created_at'>[],
+) {
   if (extra.length === 0) return totals;
   const next = totals.map((t) => ({ ...t }));
   for (const tx of extra) {
@@ -168,8 +173,9 @@ export function addToTotals(totals: CategoryTotal[], extra: Pick<QueuedTransacti
     if (hit) {
       hit.total += tx.amount;
       hit.count += 1;
+      if (!hit.last_saved_at || tx.created_at > hit.last_saved_at) hit.last_saved_at = tx.created_at;
     } else {
-      next.push({ category_id: tx.category_id, type: tx.type, total: tx.amount, count: 1 });
+      next.push({ category_id: tx.category_id, type: tx.type, total: tx.amount, count: 1, last_saved_at: tx.created_at });
     }
   }
   return next;

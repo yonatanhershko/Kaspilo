@@ -34,3 +34,13 @@ export async function loadLastWallet(userId: string): Promise<string | null> {
 export async function saveLastWallet(userId: string, walletId: string): Promise<void> {
   await AsyncStorage.setItem(`kaspilo.wallet.${userId}`, walletId).catch(() => undefined);
 }
+
+/** The credit card used last in a wallet on this device (docs/spec.md "Credit cards"). */
+export async function loadLastCard(walletId: string): Promise<string | null> {
+  return AsyncStorage.getItem(`kaspilo.card.${walletId}`).catch(() => null);
+}
+
+export async function saveLastCard(walletId: string, cardId: string | null): Promise<void> {
+  const key = `kaspilo.card.${walletId}`;
+  await (cardId ? AsyncStorage.setItem(key, cardId) : AsyncStorage.removeItem(key)).catch(() => undefined);
+}

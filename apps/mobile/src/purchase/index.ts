@@ -100,6 +100,7 @@ function texts() {
     title: i18n.t('notifications.purchaseAlert.title'),
     withAmount: i18n.t('notifications.purchaseAlert.withAmount', keep),
     merchantOnly: i18n.t('notifications.purchaseAlert.merchantOnly', keep),
+    amountOnly: i18n.t('notifications.purchaseAlert.amountOnly', keep),
     genericTitle: i18n.t('notifications.purchaseAlert.genericTitle'),
     genericBody: i18n.t('notifications.purchaseAlert.genericBody'),
     channel: i18n.t('notifications.purchaseAlert.channel'),

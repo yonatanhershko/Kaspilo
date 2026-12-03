@@ -31,6 +31,8 @@ export function buildCsv(
   categoryName: (id: string) => string,
   goalName: (id: string) => string,
   labels: ExportLabels,
+  /** Credit cards switched on: a "Card" column after the category (docs/spec.md "Credit cards"). */
+  cards?: { header: string; name: (id: string | null) => string },
 ): string {
   const h = labels.headers;
   const rows = [
@@ -39,6 +41,7 @@ export function buildCsv(
       at: tx.created_at,
       type: tx.type === 'income' ? labels.income : labels.expense,
       category: categoryName(tx.category_id),
+      card: cards ? cards.name(tx.card_id ?? null) : '',
       description: tx.description,
       amount: tx.amount,
     })),
@@ -47,18 +50,21 @@ export function buildCsv(
       at: d.created_at,
       type: d.source === 'existing' ? labels.alreadySaved : labels.savings,
       category: goalName(d.goal_id),
+      card: '',
       description: '',
       amount: d.amount,
     })),
   ].sort((a, b) => (a.date === b.date ? b.at.localeCompare(a.at) : b.date.localeCompare(a.date)));
 
-  const lines = [[h.date, h.type, h.category, h.description, h.amount].map(cell).join(',')];
+  const header = [h.date, h.type, h.category, ...(cards ? [cards.header] : []), h.description, h.amount];
+  const lines = [header.map(cell).join(',')];
   for (const row of rows) {
     lines.push(
       [
         cell(row.date),
         cell(row.type),
         cell(row.category),
+        ...(cards ? [cell(row.card)] : []),
         cell(row.description),
         // plain number so the sheet can sum it; exact, from integer minor units
         formatAmount(row.amount).replace(/,/g, ''),

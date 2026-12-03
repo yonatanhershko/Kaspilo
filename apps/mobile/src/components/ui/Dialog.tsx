@@ -1,5 +1,5 @@
 import { type ReactNode } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Pressable, View } from 'react-native';
 
 import { AppText } from './AppText';
 import { Button, type ButtonProps } from './Button';
@@ -25,7 +25,7 @@ export function Dialog({
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <KeyboardAvoidingView
         style={{ flex: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        behavior="padding">
         <Pressable
           className="flex-1 items-center justify-center bg-black/40 px-6"
           onPress={onClose}

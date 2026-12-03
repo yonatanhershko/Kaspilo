@@ -7,11 +7,12 @@ import {
   todayISO,
 } from '@kaspilo/shared';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
+import { Keyboard, KeyboardAvoidingView, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { CardPicker } from '@/components/CardPicker';
 import { CategoryGrid } from '@/components/CategoryGrid';
 import { AmountField } from '@/components/ui/AmountField';
 import { AppText } from '@/components/ui/AppText';
@@ -27,10 +28,12 @@ import { useAuth } from '@/auth/AuthProvider';
 import { useRowAlign } from '@/i18n';
 import { useKeyboardVisible } from '@/lib/keyboard';
 import { OfflineError, saveErrorKey } from '@/lib/network';
+import { loadLastCard, saveLastCard } from '@/lib/preferences';
 import { noteTransactionSaved } from '@/lib/review';
 import {
   type Repeat,
   useAddTransaction,
+  useCards,
   useCategories,
   useSettings,
   useTransaction,
@@ -54,12 +57,14 @@ function closeSheet() {
 export default function AddTransactionSheet() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  // With the keyboard open it already covers the home-indicator area: no gap between sheet and keys.
+  // With the keyboard open it already covers the home-indicator area: only a small gap above the keys.
   const keyboardOpen = useKeyboardVisible();
   // `purchase=1` (+ amountMinor, currency, merchant): opened from a "purchase detected" notification.
   const params = useLocalSearchParams<{
     type?: string;
     id?: string;
+    /** Opened from a category screen: that category is already chosen. */
+    categoryId?: string;
     purchase?: string;
     amountMinor?: string;
     currency?: string;
@@ -76,11 +81,15 @@ export default function AddTransactionSheet() {
   const { wallet } = useWallet();
   const userId = useAuth().session?.user.id;
   const walletName = useWalletName()(wallet);
+  // Credit cards (docs/spec.md "Credit cards"): only when the wallet has them switched on.
+  const cardsOn = wallet.cards_enabled;
+  const cards = useCards(cardsOn);
 
   const [amount, setAmount] = useState('');
   const [description, setDescription] = useState('');
   const [date, setDate] = useState(todayISO());
-  const [categoryId, setCategoryId] = useState<string | null>(null);
+  const [categoryId, setCategoryId] = useState<string | null>(params.categoryId ?? null);
+  const [cardId, setCardId] = useState<string | null>(null);
   const [repeat, setRepeat] = useState<RepeatChoice>('none');
   const [count, setCount] = useState('3');
   const [pickingDate, setPickingDate] = useState(false);
@@ -101,7 +110,21 @@ export default function AddTransactionSheet() {
     setDescription(loaded.description);
     setDate(loaded.date);
     setCategoryId(loaded.category_id);
+    setCardId(loaded.card_id ?? null);
   }
+
+  // A new one starts with the card used last in this wallet on this phone (if still there).
+  const cardList = cards.data;
+  useEffect(() => {
+    if (params.id || !cardsOn || !cardList) return;
+    let live = true;
+    void loadLastCard(wallet.id).then((last) => {
+      if (live && last && cardList.some((c) => c.id === last && !c.archived)) setCardId((now) => now ?? last);
+    });
+    return () => {
+      live = false;
+    };
+  }, [params.id, cardsOn, cardList, wallet.id]);
 
   // A tapped purchase notification (docs/spec.md "Purchase detected"): fill amount and merchant
   // once, after the user's currency is known (no conversion). Never a category.
@@ -137,7 +160,15 @@ export default function AddTransactionSheet() {
     setError(null);
     try {
       if (isEdit && params.id) {
-        await update.mutateAsync({ id: params.id, amount: minor, description, date, category_id: categoryId });
+        await update.mutateAsync({
+          id: params.id,
+          amount: minor,
+          description,
+          date,
+          category_id: categoryId,
+          // Cards switched off: the field is hidden, so leave the stored card as it is.
+          ...(cardsOn ? { card_id: cardId } : {}),
+        });
       } else {
         const repeatInput: Repeat =
           repeat === 'none'
@@ -151,8 +182,10 @@ export default function AddTransactionSheet() {
           description,
           date,
           category_id: categoryId,
+          card_id: cardsOn ? cardId : null,
           repeat: repeatInput,
         });
+        if (cardsOn) void saveLastCard(wallet.id, cardId);
         // Offline adds count once the server has them, not on the phone.
         if (userId && outcome === 'saved') void noteTransactionSaved(userId);
       }
@@ -164,15 +197,19 @@ export default function AddTransactionSheet() {
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
       <Pressable
         className="flex-1 justify-end bg-black/40"
         onPress={closeSheet}
         accessibilityLabel={t('common.close')}>
         <Pressable
-          onPress={(e) => e.stopPropagation()}
+          // A tap anywhere on the sheet outside a field closes the keyboard.
+          onPress={(e) => {
+            e.stopPropagation();
+            Keyboard.dismiss();
+          }}
           className="max-h-[92%] rounded-t-xl bg-background"
-          style={{ paddingBottom: keyboardOpen ? 0 : insets.bottom + 12 }}
+          style={{ paddingBottom: keyboardOpen ? 12 : insets.bottom + 12 }}
           accessibilityViewIsModal>
           <View className="flex-row items-center justify-between px-5 pb-2 pt-4">
             <View
@@ -209,9 +246,13 @@ export default function AddTransactionSheet() {
           {isEdit && editing.isLoading ? (
             <Loading />
           ) : (
+            <>
             <ScrollView
+              // Shrinks first, so the Save row below always stays on screen.
+              style={{ flexGrow: 0, flexShrink: 1 }}
               contentContainerClassName="gap-4 px-5 pb-2"
               keyboardShouldPersistTaps="handled"
+              keyboardDismissMode="on-drag"
               showsVerticalScrollIndicator={false}>
               <AmountField value={amount} onChangeText={setAmount} label={t('add.amount')} autoFocus={!isEdit} />
 
@@ -226,10 +267,24 @@ export default function AddTransactionSheet() {
                     type={type}
                     categories={categories.data ?? []}
                     selectedId={categoryId}
-                    onSelect={setCategoryId}
+                    onSelect={(id) => {
+                      Keyboard.dismiss();
+                      setCategoryId(id);
+                    }}
                   />
                 )}
               </View>
+
+              {cardsOn && (
+                <CardPicker
+                  cards={cards.data ?? []}
+                  selectedId={cardId}
+                  onSelect={(id) => {
+                    Keyboard.dismiss();
+                    setCardId(id);
+                  }}
+                />
+              )}
 
               <TextField
                 label={t('add.description')}
@@ -246,7 +301,10 @@ export default function AddTransactionSheet() {
                 <PressScale
                   accessibilityRole="button"
                   accessibilityLabel={`${t('add.date')}: ${short(date)}`}
-                  onPress={() => setPickingDate(true)}
+                  onPress={() => {
+                    Keyboard.dismiss();
+                    setPickingDate(true);
+                  }}
                   className="min-h-[52px] flex-row items-center gap-3 rounded-lg border border-border bg-surface px-4">
                   <Icon name="calendar" tone="primary" />
                   <AppText className="text-[16px]">{short(date)}</AppText>
@@ -309,7 +367,9 @@ export default function AddTransactionSheet() {
                   )}
                 </View>
               )}
-
+            </ScrollView>
+            {/* Save stays under the form, outside the scroll, so it sits right above an open keyboard. */}
+            <View className="gap-2 px-5 pt-3">
               {error && (
                 <Shake trigger={failures}>
                   <AppText tone="danger" className="text-[14px]" accessibilityLiveRegion="polite">
@@ -318,7 +378,8 @@ export default function AddTransactionSheet() {
                 </Shake>
               )}
               <Button label={t('common.save')} onPress={save} loading={busy} />
-            </ScrollView>
+            </View>
+            </>
           )}
         </Pressable>
       </Pressable>

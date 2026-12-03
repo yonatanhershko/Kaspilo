@@ -1,5 +1,5 @@
 import { amountToInput, budgetRemaining, parseAmount } from '@kaspilo/shared';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -9,6 +9,7 @@ import { ScreenHeader } from '@/components/ScreenHeader';
 import { TransactionRow } from '@/components/TransactionRow';
 import { AmountField } from '@/components/ui/AmountField';
 import { AppText } from '@/components/ui/AppText';
+import { Button } from '@/components/ui/Button';
 import { BudgetBar } from '@/components/ui/BudgetBar';
 import { Dialog } from '@/components/ui/Dialog';
 import { Screen } from '@/components/ui/Screen';
@@ -55,11 +56,25 @@ export default function CategoryScreen() {
     }
   };
 
+  // Add straight into this category (docs/spec.md "Category screen add button"): always on
+  // screen under the list, above the home indicator, never over it.
+  const addButton = category && !category.archived && (
+    <View className="px-5 pb-2 pt-3">
+      <Button
+        oneLine
+        label={t(category.type === 'income' ? 'category.addIncome' : 'category.addExpense', { name: nameOf(category) })}
+        onPress={() =>
+          router.push({ pathname: '/add', params: { type: category.type, categoryId: category.id } })
+        }
+      />
+    </View>
+  );
+
   return (
-    <Screen leaves="low" scroll className="px-5 pb-8 pt-2">
+    <Screen leaves="low" scroll className="px-5 pb-8 pt-2" footer={addButton}>
       <ScreenHeader title={nameOf(category)} />
 
-      <View className={`rounded-xl border p-4 ${over ? 'border-danger bg-danger-surface' : 'border-border bg-surface'}`}>
+      <View className={`rounded-xl border p-4 ${over ? 'border-danger-border bg-surface' : 'border-border bg-surface'}`}>
         <AppText tone="muted" className="text-[13px]">
           {t('category.spentThisPeriod')}
         </AppText>

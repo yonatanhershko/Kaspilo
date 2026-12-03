@@ -41,6 +41,8 @@ export function asTransaction(row: HistoryRow): Transaction {
     date: row.date,
     category_id: row.category_id ?? '',
     recurring_rule_id: row.recurring_rule_id,
+    // Rows cached on the phone before cards existed have none.
+    card_id: row.card_id ?? null,
     created_at: row.created_at,
   };
 }
@@ -72,6 +74,7 @@ export function rowOf(tx: Transaction): HistoryRow {
     category_id: tx.category_id,
     recurring_rule_id: tx.recurring_rule_id,
     goal_id: null,
+    card_id: tx.card_id ?? null,
     wallet_id: tx.wallet_id,
     user_id: tx.user_id,
     source: 'new',

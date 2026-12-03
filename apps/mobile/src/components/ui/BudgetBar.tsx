@@ -15,7 +15,7 @@ export function BudgetBar({ spent, budget, introKey }: { spent: number; budget: 
       className="h-[6px] overflow-hidden rounded-full bg-surface-muted"
       accessibilityRole="progressbar"
       accessibilityValue={{ min: 0, max: 100, now: Math.round(ratio * 100) }}>
-      <ProgressFill ratio={ratio} introKey={introKey} className={over ? 'bg-danger' : 'bg-primary'} />
+      <ProgressFill ratio={ratio} introKey={introKey} className={over ? 'bg-danger-bar' : 'bg-primary'} />
     </View>
   );
 }

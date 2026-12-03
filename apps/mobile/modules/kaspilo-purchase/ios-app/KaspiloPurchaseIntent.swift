@@ -42,6 +42,7 @@ struct KaspiloPurchaseIntent: AppIntent {
 
   func perform() async throws -> some IntentResult {
     let walletAmount = price.flatMap(KaspiloPurchaseReminder.walletAmount(fromNumber:))
+    KaspiloPurchaseReminder.noteInput(price: price, amount: amount, merchant: merchant)
     if let request = KaspiloPurchaseReminder.request(price: walletAmount, amount: amount, merchant: merchant) {
       try? await UNUserNotificationCenter.current().add(request)
     }
@@ -54,11 +55,21 @@ enum KaspiloPurchaseReminder {
   static let stateKey = "kaspilo.purchase.state"
   /// Read by the app's setup screen: the automation has run at least once.
   static let lastKey = "kaspilo.purchase.lastDetectedAt"
+  /// Which inputs the last run got ("price=1 merchant=0 text=0"), never their values.
+  /// Lets a phone log or container copy show what Wallet handed over.
+  static let lastInputKey = "kaspilo.purchase.lastInput"
+
+  static func noteInput(price: Double?, amount: String?, merchant: String?) {
+    func has(_ text: String?) -> Int { (text?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true) ? 0 : 1 }
+    UserDefaults.standard.set("price=\(price == nil ? 0 : 1) merchant=\(has(merchant)) text=\(has(amount))", forKey: lastInputKey)
+  }
 
   struct Texts: Decodable {
     let title: String
     let withAmount: String
     let merchantOnly: String
+    /// Optional: a state written by an older app version has none (the generic text then).
+    let amountOnly: String?
     let genericTitle: String
     let genericBody: String
   }
@@ -122,6 +133,13 @@ enum KaspiloPurchaseReminder {
       content.title = state.texts.title
       content.body = fill(state.texts.merchantOnly, amount: "", merchant: name)
       info["merchant"] = name
+    } else if let parsed, parsed.currency == nil || parsed.currency == state.currency,
+              let template = state.texts.amountOnly, !template.isEmpty {
+      // No merchant name (the bank sent Wallet none): the amount alone.
+      content.title = state.texts.title
+      content.body = fill(template, amount: display(parsed.minor, currency: state.currency), merchant: "")
+      info["amountMinor"] = parsed.minor
+      info["currency"] = state.currency
     } else {
       content.title = state.texts.genericTitle
       content.body = state.texts.genericBody

@@ -18,6 +18,8 @@
   --color-border: var(--kaspilo-border);
   --color-danger: var(--kaspilo-danger);
   --color-danger-surface: var(--kaspilo-danger-surface);
+  --color-danger-bar: var(--kaspilo-danger-bar);
+  --color-danger-border: var(--kaspilo-danger-border);
   --color-success: var(--kaspilo-success);
   --font-sans: var(--font-rubik);
 }

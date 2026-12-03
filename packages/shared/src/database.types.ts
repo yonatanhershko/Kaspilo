@@ -214,10 +214,29 @@ export type Wallet = {
   month_start_day: number;
   /** minor units; null = no overall budget */
   overall_budget: number | null;
+  /** Credit cards switched on for this wallet (docs/spec.md "Credit cards"). */
+  cards_enabled: boolean;
   created_at: string;
 };
 
 export const WALLET_LIMIT = 4;
+
+/** A credit card label of one wallet: a name and a color, never card numbers. */
+export type Card = {
+  id: string;
+  user_id: string;
+  wallet_id: string;
+  name: string;
+  color: string;
+  sort_order: number;
+  /** Has transactions and was deleted: hidden from the picker, kept in history. */
+  archived: boolean;
+  created_at: string;
+};
+
+export const CARD_LIMIT = 10;
+
+export type CardTotal = { card_id: string | null; total: number; count: number };
 
 export type Category = {
   id: string;
@@ -248,6 +267,8 @@ export type Transaction = {
   date: string;
   category_id: string;
   recurring_rule_id: string | null;
+  /** Which credit card paid; null = none. */
+  card_id: string | null;
   created_at: string;
 };
 
@@ -266,6 +287,7 @@ export type RecurringRule = {
   installments_count: number | null;
   occurrences_generated: number;
   active: boolean;
+  card_id: string | null;
   created_at: string;
 };
 
@@ -314,9 +336,18 @@ export type HistoryRow = {
   user_id: string;
   /** A deposit's source; 'new' for a transaction. */
   source: DepositSource;
+  /** A transaction's credit card; null for none or a deposit. */
+  card_id: string | null;
 };
 
-export type CategoryTotal = { category_id: string; type: TransactionType; total: number; count: number };
+export type CategoryTotal = {
+  category_id: string;
+  type: TransactionType;
+  total: number;
+  count: number;
+  /** When its newest transaction dated up to today was saved (home card order). */
+  last_saved_at?: string | null;
+};
 export type GoalTotal = { goal_id: string; saved: number };
 
 type Table<Row, Required extends keyof Row = never> = {
@@ -345,6 +376,7 @@ export type Database = {
       user_settings: Table<UserSettings, 'user_id'>;
       wallets: Table<Wallet, 'user_id'>;
       categories: Table<Category, 'type'>;
+      cards: Table<Card, 'wallet_id' | 'name' | 'color'>;
       transactions: Table<Transaction, 'type' | 'amount' | 'category_id'>;
       recurring_rules: Table<RecurringRule, 'kind' | 'type' | 'category_id' | 'amount' | 'start_date'>;
       goals: Table<Goal, 'name' | 'target_amount'>;
@@ -411,6 +443,7 @@ export type Database = {
           p_frequency: RepeatFrequency;
           p_start_date: string;
           p_end_date?: string | null;
+          p_card_id?: string | null;
         };
         Returns: string;
       };
@@ -422,6 +455,7 @@ export type Database = {
           p_total: number;
           p_count: number;
           p_first_date: string;
+          p_card_id?: string | null;
         };
         Returns: string;
       };
@@ -438,7 +472,11 @@ export type Database = {
         };
         Returns: HistoryRow[];
       };
-      category_totals: { Args: { p_wallet_id: string; p_from: string; p_to: string }; Returns: CategoryTotal[] };
+      card_totals: { Args: { p_wallet_id: string; p_from: string; p_to: string }; Returns: CardTotal[] };
+      category_totals: {
+        Args: { p_wallet_id: string; p_from: string; p_to: string; p_today?: string };
+        Returns: CategoryTotal[];
+      };
       create_wallet: { Args: { p_name: string; p_color: string; p_icon: string }; Returns: Wallet };
       delete_wallet: { Args: { p_wallet_id: string }; Returns: undefined };
       goal_totals: { Args: Record<never, never>; Returns: GoalTotal[] };

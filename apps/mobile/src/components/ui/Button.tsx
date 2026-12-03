@@ -21,6 +21,8 @@ export type ButtonProps = Omit<PressableProps, 'children' | 'style'> & {
   loading?: boolean;
   /** small: 44 pt high (the touch minimum), smaller text. For a secondary call to action. */
   size?: 'regular' | 'small';
+  /** Keep the label on one line; a long one ends with "…". */
+  oneLine?: boolean;
   className?: string;
 };
 
@@ -30,6 +32,7 @@ export function Button({
   icon,
   loading = false,
   size = 'regular',
+  oneLine = false,
   disabled,
   className = '',
   ...props
@@ -56,9 +59,13 @@ export function Button({
       {loading ? (
         <ActivityIndicator color={spinnerColor} />
       ) : (
-        <View className="flex-row items-center gap-2">
+        <View className={`flex-row items-center gap-2 ${oneLine ? 'max-w-full' : ''}`}>
           {icon}
-          <AppText weight="medium" tone={v.tone} className={size === 'small' ? 'text-[15px]' : 'text-[17px]'}>
+          <AppText
+            weight="medium"
+            tone={v.tone}
+            numberOfLines={oneLine ? 1 : undefined}
+            className={`${size === 'small' ? 'text-[15px]' : 'text-[17px]'} ${oneLine ? 'shrink' : ''}`}>
             {label}
           </AppText>
         </View>
