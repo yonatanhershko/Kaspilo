@@ -450,6 +450,8 @@
       "manualNote": "A few more steps, about a minute"
     },
     "guide": {
+      "limitTitle": "Automatic capture needs iOS 27 or later",
+      "limitBody": "This is the manual setup for iOS 26. Purchase details may not arrive in full, so you may need to fill them in.",
       "stepOf": "Step {{n}} of {{total}}",
       "next": "Next",
       "back": "Back",
