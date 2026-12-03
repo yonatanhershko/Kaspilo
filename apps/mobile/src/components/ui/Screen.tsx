@@ -14,8 +14,11 @@ export function Screen({
   scroll = false,
   backdrop = true,
   className = '',
+  footer,
 }: {
   children: ReactNode;
+  /** Stays at the bottom, outside the scroll (a call to action that must never scroll away). */
+  footer?: ReactNode;
   leaves?: LeafDensity | 'none';
   scroll?: boolean;
   /** false = the plain theme background, no green blur (onboarding, owner 2026-11-23). */
@@ -49,6 +52,7 @@ export function Screen({
         ) : (
           <View className={`flex-1 ${className}`}>{children}</View>
         )}
+        {footer}
       </View>
     </View>
   );

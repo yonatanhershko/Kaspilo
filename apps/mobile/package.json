@@ -59,7 +59,7 @@
     "typescript": "~6.0.3"
   },
   "scripts": {
-    "start": "expo start",
+    "start": "EXPO_NO_DEPENDENCY_VALIDATION=1 expo start",
     "android": "expo run:android",
     "ios": "expo run:ios",
     "web": "expo start --web",

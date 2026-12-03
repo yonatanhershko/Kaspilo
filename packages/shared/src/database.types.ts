@@ -316,7 +316,14 @@ export type HistoryRow = {
   source: DepositSource;
 };
 
-export type CategoryTotal = { category_id: string; type: TransactionType; total: number; count: number };
+export type CategoryTotal = {
+  category_id: string;
+  type: TransactionType;
+  total: number;
+  count: number;
+  /** When its newest transaction dated up to today was saved (home card order). */
+  last_saved_at?: string | null;
+};
 export type GoalTotal = { goal_id: string; saved: number };
 
 type Table<Row, Required extends keyof Row = never> = {
@@ -438,7 +445,10 @@ export type Database = {
         };
         Returns: HistoryRow[];
       };
-      category_totals: { Args: { p_wallet_id: string; p_from: string; p_to: string }; Returns: CategoryTotal[] };
+      category_totals: {
+        Args: { p_wallet_id: string; p_from: string; p_to: string; p_today?: string };
+        Returns: CategoryTotal[];
+      };
       create_wallet: { Args: { p_name: string; p_color: string; p_icon: string }; Returns: Wallet };
       delete_wallet: { Args: { p_wallet_id: string }; Returns: undefined };
       goal_totals: { Args: Record<never, never>; Returns: GoalTotal[] };

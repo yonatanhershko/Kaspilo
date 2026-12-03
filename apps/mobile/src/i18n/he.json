@@ -170,6 +170,8 @@
     }
   },
   "category": {
+    "addExpense": "+ הוצאה ב{{name}}",
+    "addIncome": "+ הכנסה ב{{name}}",
     "spentThisPeriod": "סה\"כ החודש",
     "setBudget": "הגדר תקציב חודשי",
     "changeBudget": "שנה תקציב",

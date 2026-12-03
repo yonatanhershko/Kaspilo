@@ -170,6 +170,8 @@
     }
   },
   "category": {
+    "addExpense": "+ Gasto en {{name}}",
+    "addIncome": "+ Ingreso en {{name}}",
     "spentThisPeriod": "Total de este mes",
     "setBudget": "Fijar un presupuesto mensual",
     "changeBudget": "Cambiar presupuesto",

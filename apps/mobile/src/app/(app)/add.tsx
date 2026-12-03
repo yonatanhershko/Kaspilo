@@ -60,6 +60,8 @@ export default function AddTransactionSheet() {
   const params = useLocalSearchParams<{
     type?: string;
     id?: string;
+    /** Opened from a category screen: that category is already chosen. */
+    categoryId?: string;
     purchase?: string;
     amountMinor?: string;
     currency?: string;
@@ -80,7 +82,7 @@ export default function AddTransactionSheet() {
   const [amount, setAmount] = useState('');
   const [description, setDescription] = useState('');
   const [date, setDate] = useState(todayISO());
-  const [categoryId, setCategoryId] = useState<string | null>(null);
+  const [categoryId, setCategoryId] = useState<string | null>(params.categoryId ?? null);
   const [repeat, setRepeat] = useState<RepeatChoice>('none');
   const [count, setCount] = useState('3');
   const [pickingDate, setPickingDate] = useState(false);

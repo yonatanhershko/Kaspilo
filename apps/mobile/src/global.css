@@ -15,8 +15,10 @@
   --color-text: 46 61 56;
   --color-text-muted: 107 122 116;
   --color-border: 228 223 210;
-  --color-danger: 214 69 69;
-  --color-danger-surface: 252 235 235;
+  --color-danger: 166 79 73;
+  --color-danger-surface: 246 236 231;
+  --color-danger-bar: 199 125 116;
+  --color-danger-border: 234 211 206;
   --color-success: 62 142 90;
   --color-leaf-light: 207 224 211;
   --color-leaf-mid: 168 197 180;

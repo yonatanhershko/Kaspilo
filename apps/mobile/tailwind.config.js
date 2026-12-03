@@ -17,6 +17,8 @@ const colorTokens = [
   'border',
   'danger',
   'danger-surface',
+  'danger-bar',
+  'danger-border',
   'success',
   'leaf-light',
   'leaf-mid',

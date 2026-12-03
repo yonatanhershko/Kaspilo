@@ -281,14 +281,20 @@ export function useRemoveCategory() {
 
 // ---- totals and transactions ------------------------------------------------
 
-export function useCategoryTotals(period: Period) {
+/** `today` (home only) also brings each category's last save time, for the card order. */
+export function useCategoryTotals(period: Period, today?: string) {
   const wallet = useWalletId();
   const pending = useWalletOutbox(wallet);
   const query = useQuery({
     queryKey: keys.totals(wallet, period),
     queryFn: async () =>
       unwrap<CategoryTotal[]>(
-        await supabase.rpc('category_totals', { p_wallet_id: wallet, p_from: period.start, p_to: period.end }),
+        await supabase.rpc('category_totals', {
+          p_wallet_id: wallet,
+          p_from: period.start,
+          p_to: period.end,
+          ...(today ? { p_today: today } : {}),
+        }),
       ),
   });
   // Not yet sent ones count at once; refused ones do not.
