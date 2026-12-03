@@ -307,18 +307,12 @@ function Note({ icon, title, body }: { icon: string; title: string; body: string
 /** Soft accent card: automatic capture needs iOS 27; the manual path may miss details. */
 function ManualLimitNote() {
   const { t } = useTranslation();
-  const align = useRowAlign();
   return (
-    <View accessible className={`items-start gap-3 rounded-2xl bg-accent/20 p-4 ${align.row}`}>
-      <View className="h-10 w-10 items-center justify-center rounded-full bg-accent">
-        <Icon name="arrow-up" tone="onAccent" size={22} />
-      </View>
-      <View className="flex-1 gap-1">
-        <AppText weight="bold" className="text-[16px]">
-          {t('purchaseSetup.guide.limitTitle')}
-        </AppText>
-        <AppText className="text-[14px] leading-[20px]">{t('purchaseSetup.guide.limitBody')}</AppText>
-      </View>
+    <View accessible className="gap-1 rounded-2xl bg-accent/20 p-4">
+      <AppText weight="bold" className="text-[16px]">
+        {t('purchaseSetup.guide.limitTitle')}
+      </AppText>
+      <AppText className="text-[14px] leading-[20px]">{t('purchaseSetup.guide.limitBody')}</AppText>
     </View>
   );
 }
@@ -468,9 +462,6 @@ function Guide({
         </AppText>
         <Title title={t(`${base}.title`)} body={t(`${base}.body`)} />
       </View>
-      {/* Last step below iOS 27, above the clip so it is seen: the manual path may get the
-          purchase without all its details (docs/spec.md "Purchase detected", owner 2026-12-03). */}
-      {step === total - 1 && iosMajor < 27 && <ManualLimitNote />}
       {'clip' in current ? (
         <ClipView key={current.key} clip={current.clip} label={t(`${base}.title`)} />
       ) : (
@@ -887,6 +878,9 @@ function Done({ onFinish }: { onFinish: () => void }) {
         title={t('purchaseSetup.done.title')}
         body={t(Platform.OS === 'android' ? 'purchaseSetup.done.bodyAndroid' : 'purchaseSetup.done.bodyIos')}
       />
+      {/* Below iOS 27 only the manual path exists, and it may get the purchase without all
+          its details (docs/spec.md "Purchase detected", owner 2026-12-03). */}
+      {Platform.OS === 'ios' && iosMajor < 27 && <ManualLimitNote />}
     </Shell>
   );
 }
