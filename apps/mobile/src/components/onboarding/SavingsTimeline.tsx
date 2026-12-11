@@ -14,15 +14,16 @@ import Animated, {
 
 import { AppText } from '@/components/ui/AppText';
 import { Icon } from '@/components/ui/Icon';
+import type { PenIconName } from '@/components/ui/penIcons';
 import { useRowAlign } from '@/i18n';
 
-/** The hand-drawn icon beside each tier's line: bag, car, globe, house, wallet. */
-const TIER_ICON: Record<SavingsTier, string> = {
+/** The hand-drawn icon beside each tier's line: bag, mountains, plane, house, shield. */
+const TIER_ICON: Record<SavingsTier, PenIconName> = {
   1: 'shopping',
-  2: 'car',
-  3: 'web',
-  4: 'home-outline',
-  5: 'wallet-outline',
+  2: 'mountains',
+  3: 'flight',
+  4: 'home',
+  5: 'shield',
 };
 
 /**
@@ -95,7 +96,7 @@ export function SavingsTimeline({ preview, currency }: { preview: SavingsPreview
       <Animated.View
         entering={FadeInDown.delay(1300).duration(400)}
         className={`mt-2 items-center justify-center gap-2 ${align.row}`}>
-        <Icon name={TIER_ICON[preview.tier]} set="category" tone="primary" size={24} />
+        <Icon name={TIER_ICON[preview.tier]} set="pen" tone="primary" size={24} />
         <AppText tone="primary" weight="medium" className="shrink text-[15px]">
           {like}
         </AppText>

@@ -75,12 +75,18 @@ export function Icon({
    * 'ui' and 'category' use the hand-drawn icon when there is one ('category' reads
    * "dots-horizontal" as Other, 'ui' as More). 'classic' always shows the Material icon: for
    * screens the new set doesn't fully cover yet (icon pickers, More), so one screen never mixes styles.
+   * 'pen' takes a hand-drawn icon's own name (flight, mountains, shield…).
    */
-  set?: 'ui' | 'category' | 'classic';
+  set?: 'ui' | 'category' | 'classic' | 'pen';
 }) {
   const { colors } = useTheme();
   const tint = color ?? colors[tones[tone]];
-  const pen = set === 'classic' ? undefined : (set === 'category' ? penForCategory : penForUi)[name];
+  const pen =
+    set === 'pen'
+      ? (name as PenIconName)
+      : set === 'classic'
+        ? undefined
+        : (set === 'category' ? penForCategory : penForUi)[name];
   if (pen) {
     return (
       <View accessibilityElementsHidden importantForAccessibility="no">
