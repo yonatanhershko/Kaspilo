@@ -12,6 +12,7 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
+    "doctor": "cd apps/mobile && EXPO_DOCTOR_SKIP_DEPENDENCY_VERSION_CHECK=1 EXPO_DOCTOR_ENABLE_DIRECTORY_CHECK=0 EXPO_DOCTOR_WARN_ON_NETWORK_ERRORS=1 npx --yes expo-doctor@1.21.9",
     "test:db": "node supabase/tests/money.test.mjs && node supabase/tests/access.test.mjs && node supabase/tests/auth.test.mjs",
     "setup:android": "bash scripts/setup-android.sh",
     "setup:ios": "bash scripts/setup-ios.sh",

@@ -16,7 +16,7 @@ About 9 billed minutes per push and about 27 per full release (push to dev, merg
 
 | Job | What it proves |
 | --- | --- |
-| Typecheck, lint, tests | `npm run typecheck`, `npm run lint`, `npm test`, Hebrew and English keys match (`scripts/ci/i18n-check.mjs`), `deno check` + `deno lint` of the Edge Functions |
+| Typecheck, lint, tests | `npm run doctor` (expo-doctor: no duplicate or mismatched native packages, see "Dependencies"), `npm run typecheck`, `npm run lint`, `npm test`, Hebrew and English keys match (`scripts/ci/i18n-check.mjs`), `deno check` + `deno lint` of the Edge Functions |
 | Secret scan | gitleaks over the whole history: no keys, tokens or passwords in git |
 | Build mobile + web | `expo export` for iPhone and Android, and `next build` of the admin dashboard, with public placeholder values. Then the bundle size against `scripts/ci/bundle-budget.json`: fails when a part grows more than 10%. After an intended growth, raise the budget in the same change |
 | Migrations on an empty database + DB tests | A fresh local Supabase applies every file in `supabase/migrations/` in file order (exactly what prod will get), `supabase db lint` checks the functions, the Edge Functions are served with a throwaway server secret, four test users are seeded (`supabase/tests/ci-setup.mjs`), then `npm run test:db` runs against it: money, access, the password lock (5 wrong → 15 minutes, reset, leaked passwords) and the request limits. Dev is never touched |
@@ -56,6 +56,8 @@ Owner decision 2026-11-21: nothing updates by itself, no automatic dependency PR
 - **לא דחוף (not urgent):** major versions (need planning), dev tools, vulnerabilities only in dev tools, and Expo build-tool alerts where npm's "fix" would downgrade Expo (never do that).
 
 On `dev` a "must" item is only a warning, so an upstream release never blocks work. On `main` (the push after a merge, and every deploy) it fails the check, so nothing reaches prod with a must-fix open. A merge into `main` is not blocked by it; the deploy is. The owner picks what to update; it is done on `dev` and goes through CI. Expo, React and React Native packages move only with `npx expo install --fix` or an SDK upgrade.
+
+**Duplicates (owner 2026-12-11):** an update can leave two copies of one native package in the tree. That builds fine and crashes on the phone. `npm run doctor` runs Expo's own check on every push, on `dev` too, and fails on it. Fix: find who brings the second copy with `npm ls <package>`, and align the versions. Two of its checks are off: package versions (the report above does it, and on `dev` it must not block) and the React Native Directory (an outside site). A network error only warns. The doctor's version is pinned in `package.json`; raise it with an SDK upgrade.
 
 ## One-time setup (owner)
 
