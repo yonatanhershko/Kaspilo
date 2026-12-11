@@ -70,9 +70,6 @@
   },
   "settings": {
     "language": "Language",
-    "languageHe": "עברית",
-    "languageEn": "English",
-    "languageEs": "Español",
     "theme": "Theme",
     "themeSystem": "Match phone",
     "themeLight": "Light",

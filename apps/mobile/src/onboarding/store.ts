@@ -81,10 +81,6 @@ export function useOnboarding(): State {
   return useSyncExternalStore(subscribe, () => state, () => state);
 }
 
-export function onboardingDone(): boolean {
-  return state.done;
-}
-
 export function saveAnswers(patch: Partial<OnboardingAnswers>): void {
   set({ answers: { ...state.answers, ...patch } });
   void persist();
