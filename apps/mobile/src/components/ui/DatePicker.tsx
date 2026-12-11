@@ -19,11 +19,14 @@ import { PressScale } from './PressScale';
 export function DatePicker({
   visible,
   value,
+  max,
   onPick,
   onClose,
 }: {
   visible: boolean;
   value: ISODate;
+  /** Last day that can be picked; later days are faded and locked. */
+  max?: ISODate;
   onPick: (date: ISODate) => void;
   onClose: () => void;
 }) {
@@ -48,6 +51,7 @@ export function DatePicker({
   // 2023-01-01 was a Sunday
   const weekdays = Array.from({ length: 7 }, (_, i) => weekdayFormat.format(new Date(Date.UTC(2023, 0, 1 + i))));
 
+  const atLastMonth = max !== undefined && toISODate(addMonths(month, 1)) > max;
   const isoOf = (day: number) => toISODate(new Date(month.getFullYear(), month.getMonth(), day));
 
   return (
@@ -71,7 +75,9 @@ export function DatePicker({
             <PressScale
               accessibilityRole="button"
               accessibilityLabel={t('common.nextItem')}
-              className="h-11 w-11 items-center justify-center"
+              accessibilityState={{ disabled: atLastMonth }}
+              disabled={atLastMonth}
+              className={`h-11 w-11 items-center justify-center ${atLastMonth ? 'opacity-30' : ''}`}
               onPress={() => setMonth(addMonths(month, 1))}>
               <Icon name="chevron-right" />
             </PressScale>
@@ -91,14 +97,16 @@ export function DatePicker({
               if (day === null) return <View key={i} style={{ width: `${100 / 7}%`, height: 44 }} />;
               const iso = isoOf(day);
               const selected = iso === value;
+              const locked = max !== undefined && iso > max;
               return (
                 <PressScale
                   key={i}
                   accessibilityRole="button"
-                  accessibilityState={{ selected }}
+                  accessibilityState={{ selected, disabled: locked }}
+                  disabled={locked}
                   accessibilityLabel={iso}
                   style={{ width: `${100 / 7}%`, height: 44 }}
-                  className="items-center justify-center"
+                  className={`items-center justify-center ${locked ? 'opacity-30' : ''}`}
                   onPress={() => {
                     onPick(iso);
                     onClose();

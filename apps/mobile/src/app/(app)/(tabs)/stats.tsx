@@ -1,4 +1,5 @@
 import {
+  distinctColors,
   percentOf,
   type Period,
   periodBalance,
@@ -8,6 +9,7 @@ import {
   yearOf,
   yearPeriod,
 } from '@kaspilo/shared';
+import { neutralChartColor } from '@kaspilo/tokens';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -64,10 +66,17 @@ export default function StatsScreen() {
 
   const byId = new Map((categories.data ?? []).map((c) => [c.id, c]));
   const listType: TransactionType = type === 'income' ? 'income' : 'expense';
-  const rows = (totals.data ?? [])
+  const sorted = (totals.data ?? [])
     .filter((x) => x.type === listType)
     .sort((a, b) => b.total - a.total)
     .map((x) => ({ ...x, category: byId.get(x.category_id) }));
+  // Two categories with the same color get two shades, in the ring and in the list.
+  const shades = distinctColors(sorted.map((x) => x.category?.color ?? neutralChartColor));
+  const rows = sorted.map((x, i) => ({ ...x, color: shades[i] }));
+  // The tapped category. It holds only for the tab, period and wallet it was tapped in.
+  const scope = `${wallet.id}|${tab}|${period.start}|${period.end}`;
+  const [picked, setPicked] = useState<{ scope: string; id: string } | null>(null);
+  const selected = picked?.scope === scope ? rows.find((r) => r.category_id === picked.id) : undefined;
   const total = rows.reduce((a, x) => a + x.total, 0);
   const previousTotal = (previousTotals.data ?? []).filter((x) => x.type === listType).reduce((a, x) => a + x.total, 0);
 
@@ -225,7 +234,12 @@ export default function StatsScreen() {
             }}
           />
         ) : (
-          <CardStats cards={cards.data ?? []} totals={cardTotals.data ?? []} />
+          // Keyed, so a tapped card does not stay highlighted in another period or wallet.
+          <CardStats
+            key={`${wallet.id}|${period.start}|${period.end}`}
+            cards={cards.data ?? []}
+            totals={cardTotals.data ?? []}
+          />
         )
       ) : type === 'plan' ? (
         <PlanVsSpent categories={categories.data ?? []} totals={totals.data ?? []} />
@@ -289,49 +303,57 @@ export default function StatsScreen() {
           <View className="items-center">
             <Donut
               introKey={`stats.${listType}`}
+              selectedKey={selected?.category_id}
               slices={rows.map((r) => ({
                 key: r.category_id,
                 value: r.total,
-                color: r.category?.color ?? '#8A9099',
+                color: r.color,
               }))}>
               <AppText weight="bold" className="text-[24px]">
-                {money.format(shownTotal)}
+                {money.format(selected ? selected.total : shownTotal)}
               </AppText>
-              <AppText tone="muted" className="text-[13px]">
-                {t(type === 'expense' ? 'stats.totalExpenses' : 'stats.totalIncome')}
+              <AppText tone="muted" className="max-w-[130px] text-center text-[13px]" numberOfLines={1}>
+                {selected ? nameOf(selected.category) : t(type === 'expense' ? 'stats.totalExpenses' : 'stats.totalIncome')}
               </AppText>
             </Donut>
           </View>
 
+          {/* overflow-hidden on the list: the tapped row's fill follows the card's round corners. */}
           {rows.length === 0 ? (
             <EmptyState text={t('stats.empty')} />
           ) : (
-            <View className="mt-4 rounded-xl border border-border bg-surface px-4 py-1">
+            <View className="mt-4 overflow-hidden rounded-xl border border-border bg-surface">
               {rows.map((row, index) => {
                 const share = percentOf(row.total, total);
+                const isSelected = selected?.category_id === row.category_id;
                 return (
-                  <View
-                    key={row.category_id}
-                    accessible
-                    accessibilityLabel={`${nameOf(row.category)}, ${share}%, ${money.format(row.total)}`}
-                    className={`min-h-[48px] items-center gap-3 ${align.row} ${index > 0 ? 'border-t border-border' : ''}`}>
-                    <View
-                      style={{
-                        width: 12,
-                        height: 12,
-                        borderRadius: 6,
-                        backgroundColor: row.category?.color ?? '#8A9099',
-                      }}
-                    />
-                    <AppText className="flex-1 text-[15px]" numberOfLines={1}>
-                      {nameOf(row.category)}
-                    </AppText>
-                    <AppText tone="muted" className="text-[14px]">
-                      {share.toFixed(1)}%
-                    </AppText>
-                    <AppText weight="medium" className="min-w-[76px] text-end text-[15px]">
-                      {money.format(row.total)}
-                    </AppText>
+                  <View key={row.category_id}>
+                    {index > 0 && <View className="mx-4 h-px bg-border" />}
+                    <PressScale
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: isSelected }}
+                      accessibilityLabel={`${nameOf(row.category)}, ${share}%, ${money.format(row.total)}`}
+                      // A second tap on the same row goes back to the whole ring.
+                      onPress={() => setPicked(isSelected ? null : { scope, id: row.category_id })}
+                      className={`min-h-[52px] items-center gap-3 px-4 ${align.row} ${isSelected ? 'bg-leaf-light' : ''}`}>
+                      <View
+                        style={{
+                          width: 12,
+                          height: 12,
+                          borderRadius: 6,
+                          backgroundColor: row.color,
+                        }}
+                      />
+                      <AppText className="flex-1 text-[15px]" numberOfLines={1}>
+                        {nameOf(row.category)}
+                      </AppText>
+                      <AppText tone="muted" className="text-[14px]">
+                        {share.toFixed(1)}%
+                      </AppText>
+                      <AppText weight="medium" className="min-w-[76px] text-end text-[15px]">
+                        {money.format(row.total)}
+                      </AppText>
+                    </PressScale>
                   </View>
                 );
               })}

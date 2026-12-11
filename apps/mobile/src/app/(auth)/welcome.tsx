@@ -1,4 +1,4 @@
-import { amountToInput, type Currency, formatMoney, parseAmount } from '@kaspilo/shared';
+import { amountToInput, type Currency, formatMoney, parseAmount, savingsPreview } from '@kaspilo/shared';
 import { router, useFocusEffect } from 'expo-router';
 import { createContext, type ReactNode, use, useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -26,6 +26,7 @@ import { GoogleLogo } from '@/components/GoogleLogo';
 import { LanguageMenu } from '@/components/LanguageMenu';
 import { Sprout } from '@/components/nature/Sprout';
 import { Wallet } from '@/components/nature/Wallet';
+import { SavingsTimeline } from '@/components/onboarding/SavingsTimeline';
 import { AmountInput } from '@/components/ui/AmountField';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
@@ -109,7 +110,7 @@ export default function WelcomeScreen() {
           contentContainerStyle={{ flexGrow: 1 }}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}>
-          <Hero growth={GROWTH[step]} compact={compact} />
+          <Hero growth={GROWTH[step]} compact={compact} small={step === 'budget'} />
           <Animated.View key={step} entering={FadeInDown.duration(450)} className="flex-1 px-6 pb-6 pt-1">
             {step === 'value' && <ValueStep onNext={next} />}
             {step === 'name' && <NameStep initial={answers.name} onDone={next} />}
@@ -184,11 +185,11 @@ function BarPart({ fill, fromRight }: { fill: number; fromRight: boolean }) {
   );
 }
 
-/** The plant on its light-green circle, which breathes slowly (3 s). */
-function Hero({ growth, compact }: { growth: number; compact: boolean }) {
+/** The plant on its light-green circle, which breathes slowly (3 s). Smaller on the budget step. */
+function Hero({ growth, compact, small }: { growth: number; compact: boolean; small: boolean }) {
   const reduceMotion = useReducedMotion();
-  const circle = compact ? 190 : 240;
-  const heroHeight = compact ? 200 : 250;
+  const circle = small ? 165 : compact ? 190 : 240;
+  const heroHeight = small ? 175 : compact ? 200 : 250;
   const breath = useSharedValue(0);
   useEffect(() => {
     if (reduceMotion) {
@@ -373,6 +374,7 @@ function BudgetStep({ name, initial, onDone }: { name: string; initial: number |
   const [value, setValue] = useState(initial ? amountToInput(initial) : '');
   const amount = parseAmount(value);
   const valid = amount !== null && amount > 0;
+  const savings = savingsPreview(amount);
   return (
     <>
       <View className="gap-3">
@@ -403,6 +405,12 @@ function BudgetStep({ name, initial, onDone }: { name: string; initial: number |
           {t('onboarding.budget.note')}
         </AppText>
       </View>
+      {savings && (
+        // Keyed by tier, so the line fills again when the message changes, not on every digit.
+        <View className="pt-4">
+          <SavingsTimeline key={savings.tier} preview={savings} currency={currency} />
+        </View>
+      )}
       <Bottom>
         <Button
           label={t('onboarding.continue')}

@@ -1,21 +1,24 @@
-import type {
-  Card,
-  CardTotal,
-  Category,
-  CategoryTotal,
-  Goal,
-  GoalDeposit,
-  DepositSource,
-  GoalTotal,
-  HistoryRow,
-  Period,
-  RepeatFrequency,
-  Transaction,
-  TransactionType,
-  UserSettings,
-  Wallet,
+import {
+  type Card,
+  type CardTotal,
+  type Category,
+  type CategoryTotal,
+  type DepositSource,
+  fromISODate,
+  type Goal,
+  type GoalDeposit,
+  type GoalTotal,
+  type HistoryRow,
+  type ISODate,
+  type Period,
+  type RepeatFrequency,
+  todayISO,
+  toISODate,
+  type Transaction,
+  type TransactionType,
+  type UserSettings,
+  type Wallet,
 } from '@kaspilo/shared';
-import { fromISODate, todayISO, toISODate } from '@kaspilo/shared';
 import {
   type InfiniteData,
   type QueryClient,
@@ -793,7 +796,7 @@ export function useSaveGoal() {
         if (alreadySaved && goal) {
           const saved = await supabase
             .from('goal_deposits')
-            .insert({ goal_id: goal.id, amount: alreadySaved, source: 'existing' })
+            .insert({ goal_id: goal.id, amount: alreadySaved, source: 'existing', date: todayISO() })
             .select();
           if (saved.error) {
             // Take back the goal just made, so saving again does not leave a twin.
@@ -851,7 +854,7 @@ export function useDeleteDeposit() {
 export function useDeposit() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: async (input: { goal_id: string; amount: number; source: DepositSource }) => {
+    mutationFn: async (input: { goal_id: string; amount: number; source: DepositSource; date: ISODate }) => {
       unwrap(await supabase.from('goal_deposits').insert(input).select());
     },
     onSuccess: () =>

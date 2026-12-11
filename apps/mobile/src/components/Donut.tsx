@@ -15,6 +15,9 @@ import { useTheme } from '@/theme/ThemeProvider';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
+/** Empty space between two slices, so neighbours in similar colors stay apart. */
+const GAP = 3;
+
 /** One arc. It is drawn up to where the sweep (0 to 1 around the ring) has reached. */
 function Arc({
   sweep,
@@ -25,6 +28,7 @@ function Arc({
   color,
   length,
   offset,
+  opacity,
 }: {
   sweep: SharedValue<number>;
   size: number;
@@ -34,6 +38,7 @@ function Arc({
   color: string;
   length: number;
   offset: number;
+  opacity: number;
 }) {
   const animatedProps = useAnimatedProps(() => {
     const shown = Math.min(Math.max(sweep.value * circumference - offset, 0), length);
@@ -46,6 +51,7 @@ function Arc({
       r={radius}
       stroke={color}
       strokeWidth={thickness}
+      strokeOpacity={opacity}
       fill="none"
       strokeDashoffset={-offset}
       animatedProps={animatedProps}
@@ -64,12 +70,15 @@ export function Donut({
   size = 220,
   thickness = 34,
   introKey,
+  selectedKey = null,
   children,
 }: {
   slices: { key: string; value: number; color: string }[];
   size?: number;
   thickness?: number;
   introKey: string;
+  /** The highlighted slice: the others turn thin and faded. */
+  selectedKey?: string | null;
   children?: ReactNode;
 }) {
   const { colors } = useTheme();
@@ -101,19 +110,24 @@ export function Donut({
       <Svg width={size} height={size} style={{ transform: [{ rotate: '-90deg' }] }}>
         <Circle cx={size / 2} cy={size / 2} r={radius} stroke={colors.surfaceMuted} strokeWidth={thickness} fill="none" />
         {total > 0 &&
-          arcs.map((arc) => (
-            <Arc
-              key={arc.key}
-              sweep={sweep}
-              size={size}
-              radius={radius}
-              thickness={thickness}
-              circumference={circumference}
-              color={arc.color}
-              length={arc.length}
-              offset={arc.offset}
-            />
-          ))}
+          arcs.map((arc) => {
+            const faded = selectedKey !== null && arc.key !== selectedKey;
+            return (
+              <Arc
+                key={arc.key}
+                sweep={sweep}
+                size={size}
+                radius={radius}
+                thickness={faded ? thickness - 12 : thickness}
+                circumference={circumference}
+                color={arc.color}
+                // A very thin slice keeps at least a sliver of itself.
+                length={arcs.length > 1 ? Math.max(arc.length - GAP, Math.min(arc.length, 1)) : arc.length}
+                offset={arc.offset}
+                opacity={faded ? 0.3 : 1}
+              />
+            );
+          })}
       </Svg>
       <View
         style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, alignItems: 'center', justifyContent: 'center' }}>

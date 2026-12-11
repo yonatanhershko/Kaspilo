@@ -61,11 +61,6 @@ export function percentOf(part: number, total: number): number {
   return tenths / 10;
 }
 
-/** Paywall: the yearly price per month, in minor units, rounded half-up (₪112.90 -> ₪9.41). */
-export function yearlyPerMonth(yearly: number): number {
-  return Math.floor((yearly * 2 + 12) / 24);
-}
-
 /**
  * Paywall saving badge: 1 - yearly / (12 x monthly) as a whole percent, rounded DOWN
  * (owner 2026-11-24: ₪12.90 / ₪112.90 -> 27). 0 when there is no saving.

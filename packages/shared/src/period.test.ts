@@ -74,6 +74,13 @@ describe('occurrenceDate', () => {
     expect(occurrenceDate('2026-01-31', 'monthly', 3)).toBe('2026-04-30');
     expect(occurrenceDate('2026-11-14', 'monthly', 2)).toBe('2027-01-14');
   });
+  it('every two months, staying on month ends', () => {
+    expect(occurrenceDate('2026-11-14', 'bimonthly', 0)).toBe('2026-11-14');
+    expect(occurrenceDate('2026-11-14', 'bimonthly', 1)).toBe('2027-01-14');
+    expect(occurrenceDate('2026-12-31', 'bimonthly', 1)).toBe('2027-02-28');
+    expect(occurrenceDate('2026-12-31', 'bimonthly', 2)).toBe('2027-04-30');
+    expect(occurrenceDate('2026-12-31', 'bimonthly', 3)).toBe('2027-06-30');
+  });
   it('weekly and yearly', () => {
     expect(occurrenceDate('2026-11-14', 'weekly', 3)).toBe('2026-12-05');
     expect(occurrenceDate('2024-02-29', 'yearly', 1)).toBe('2025-02-28');

@@ -70,9 +70,6 @@
   },
   "settings": {
     "language": "Language",
-    "languageHe": "עברית",
-    "languageEn": "English",
-    "languageEs": "Español",
     "theme": "Theme",
     "themeSystem": "Match phone",
     "themeLight": "Light",
@@ -132,6 +129,7 @@
       "none": "None",
       "weekly": "Weekly",
       "monthly": "Monthly",
+      "bimonthly": "Every 2 months",
       "yearly": "Yearly",
       "installments": "Installments"
     },
@@ -234,6 +232,7 @@
     "deposit": "Deposit",
     "depositTitle": "Deposit: {{name}}",
     "depositNote": "A deposit into a goal doesn't count as an expense.",
+    "depositDateNote": "This deposit comes off the balance of the month you picked.",
     "depositNow": "Deposit now",
     "alreadySaved": "Already saved",
     "alreadySavedOptional": "Already saved (optional)",
@@ -643,7 +642,18 @@
       "title": "{{name}}, how much for expenses each month?",
       "titleNoName": "How much for expenses each month?",
       "label": "Monthly budget",
-      "note": "Just a start. You can change it any time."
+      "note": "Just a start. You can change it any time.",
+      "savings": {
+        "title": "If you set aside just 10% a month",
+        "month": "1 month",
+        "halfYear": "6 months",
+        "year": "1 year",
+        "like1": "That's new headphones",
+        "like2": "That's a weekend getaway",
+        "like3": "That's a short trip abroad",
+        "like4": "That's new furniture for home",
+        "like5": "That's your first safety cushion"
+      }
     },
     "purchase": {
       "titleApple": "Paid with Apple Pay? Kaspilo already knows",
@@ -684,14 +694,15 @@
   "paywall": {
     "title": "All your money in one place",
     "subtitle": "Income, expenses, budget and savings",
-    "howToTrial": "Pick a plan, then tap \"Start {{days}} days free\". You're charged only after the trial.",
+    "howToTrial": "Pick a plan, then tap \"Continue\".\nThe first {{days}} days are free, you pay nothing now.",
     "howTo": "Pick a plan, then tap \"Subscribe\".",
     "yearly": "Yearly",
     "monthly": "Monthly",
     "saving": "Save {{percent}}%",
     "perYear": "{{price}} / year",
     "perMonth": "{{price}} / month",
-    "startTrial": "Start {{days}} days free",
+    "continue": "Continue",
+    "reminder": "Don't worry, we'll send you a notification 2 days before the trial ends.",
     "subscribe": "Subscribe",
     "legalTrial": "After {{days}} days, {{price}}. Renews by itself, cancel any time.",
     "legal": "{{price}}. Renews by itself, cancel any time.",

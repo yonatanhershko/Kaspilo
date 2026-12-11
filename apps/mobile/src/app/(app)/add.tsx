@@ -42,7 +42,7 @@ import {
 import { PressScale } from '@/components/ui/PressScale';
 
 type RepeatChoice = 'none' | RepeatFrequency | 'installments';
-const repeatChoices: RepeatChoice[] = ['none', 'weekly', 'monthly', 'yearly', 'installments'];
+const repeatChoices: RepeatChoice[] = ['none', 'weekly', 'monthly', 'bimonthly', 'yearly', 'installments'];
 
 /**
  * Add (or edit) one income or expense. Bottom sheet over the current screen.
@@ -360,7 +360,7 @@ export default function AddTransactionSheet() {
                       )}
                     </View>
                   )}
-                  {(repeat === 'weekly' || repeat === 'monthly' || repeat === 'yearly') && (
+                  {repeat !== 'none' && repeat !== 'installments' && (
                     <AppText tone="muted" className="mt-2 text-[13px]">
                       {t('add.recurringNote', { date: short(date) })}
                     </AppText>

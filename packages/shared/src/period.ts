@@ -19,7 +19,7 @@ import { subDays } from 'date-fns/subDays';
 
 export type ISODate = string;
 export type Period = { start: ISODate; end: ISODate };
-export type Frequency = 'weekly' | 'monthly' | 'yearly';
+export type Frequency = 'weekly' | 'monthly' | 'bimonthly' | 'yearly';
 
 const ISO = 'yyyy-MM-dd';
 
@@ -79,6 +79,12 @@ export function isInPeriod(date: ISODate, period: Period): boolean {
 export function occurrenceDate(first: ISODate, frequency: Frequency, n: number): ISODate {
   const start = fromISODate(first);
   const date =
-    frequency === 'weekly' ? addWeeks(start, n) : frequency === 'monthly' ? addMonths(start, n) : addYears(start, n);
+    frequency === 'weekly'
+      ? addWeeks(start, n)
+      : frequency === 'monthly'
+        ? addMonths(start, n)
+        : frequency === 'bimonthly'
+          ? addMonths(start, n * 2)
+          : addYears(start, n);
   return toISODate(date);
 }

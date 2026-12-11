@@ -33,7 +33,7 @@ phone (react-native-purchases) ──buy──▶ App Store / Google Play
 | Google subscription | `kaspilo_access`, base plans `monthly`, `yearly` |
 | Free trial | 2 weeks (Apple introductory offer / Google free-trial offer on each plan) |
 | Billing grace period | Apple 16 days, Google 14 days |
-| Prices | Israel ₪12.90 / ₪112.90; US $3.49 / $30.49 (other countries: store auto price) |
+| Prices | Israel ₪12.90 / ₪112.90; US $3.99 / $39.99 (other countries: store auto price) |
 
 ## Secrets (owner sets them; never in chat, never in git)
 

@@ -70,9 +70,6 @@
   },
   "settings": {
     "language": "Idioma",
-    "languageHe": "עברית",
-    "languageEn": "English",
-    "languageEs": "Español",
     "theme": "Tema",
     "themeSystem": "Como el teléfono",
     "themeLight": "Claro",
@@ -132,6 +129,7 @@
       "none": "No",
       "weekly": "Semanal",
       "monthly": "Mensual",
+      "bimonthly": "Cada 2 meses",
       "yearly": "Anual",
       "installments": "Cuotas"
     },
@@ -234,6 +232,7 @@
     "deposit": "Depositar",
     "depositTitle": "Depositar: {{name}}",
     "depositNote": "Un depósito en una meta no cuenta como gasto.",
+    "depositDateNote": "Este depósito se resta del saldo del mes que elegiste.",
     "depositNow": "Depositar ahora",
     "alreadySaved": "Ya ahorrado",
     "alreadySavedOptional": "Ya ahorrado (opcional)",
@@ -643,7 +642,18 @@
       "title": "{{name}}, ¿cuánto para gastos cada mes?",
       "titleNoName": "¿Cuánto para gastos cada mes?",
       "label": "Presupuesto mensual",
-      "note": "Es solo un comienzo. Puedes cambiarlo cuando quieras."
+      "note": "Es solo un comienzo. Puedes cambiarlo cuando quieras.",
+      "savings": {
+        "title": "Si apartas solo el 10% cada mes",
+        "month": "1 mes",
+        "halfYear": "6 meses",
+        "year": "1 año",
+        "like1": "Son unos auriculares nuevos",
+        "like2": "Es una escapada de fin de semana",
+        "like3": "Es un viaje corto al extranjero",
+        "like4": "Son muebles nuevos para casa",
+        "like5": "Es tu primer colchón de ahorro"
+      }
     },
     "purchase": {
       "titleApple": "¿Pagaste con Apple Pay? Kaspilo ya lo sabe",
@@ -684,14 +694,15 @@
   "paywall": {
     "title": "Todo tu dinero en un solo lugar",
     "subtitle": "Ingresos, gastos, presupuesto y ahorro",
-    "howToTrial": "Elige un plan y toca \"Empieza {{days}} días gratis\". Solo se cobra después de la prueba.",
+    "howToTrial": "Elige un plan y toca \"Continuar\".\nLos primeros {{days}} días son gratis, hoy no pagas nada.",
     "howTo": "Elige un plan y toca \"Suscribirme\".",
     "yearly": "Anual",
     "monthly": "Mensual",
     "saving": "Ahorra {{percent}}%",
     "perYear": "{{price}} al año",
     "perMonth": "{{price}} al mes",
-    "startTrial": "Empieza {{days}} días gratis",
+    "continue": "Continuar",
+    "reminder": "No te preocupes, te enviaremos una notificación 2 días antes de que termine la prueba.",
     "subscribe": "Suscribirme",
     "legalTrial": "Después de {{days}} días, {{price}}. Se renueva sola, cancela cuando quieras.",
     "legal": "{{price}}. Se renueva sola, cancela cuando quieras.",

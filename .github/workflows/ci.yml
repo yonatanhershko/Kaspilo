@@ -42,6 +42,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Two copies of a native package (React, React Native, expo-*) build fine and crash on
+      # the phone. Expo's doctor finds them, and packages that do not fit together.
+      - name: No duplicate or mismatched native packages (expo-doctor)
+        run: npm run doctor
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test

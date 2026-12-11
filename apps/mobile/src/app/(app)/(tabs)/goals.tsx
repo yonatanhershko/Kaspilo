@@ -1,13 +1,14 @@
-import { type DepositSource, parseAmount, percentOf } from '@kaspilo/shared';
+import { type DepositSource, parseAmount, percentOf, todayISO } from '@kaspilo/shared';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { Keyboard, View } from 'react-native';
 
 import { useAuth } from '@/auth/AuthProvider';
 import { AmountField } from '@/components/ui/AmountField';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { Confetti } from '@/components/ui/Confetti';
+import { DatePicker } from '@/components/ui/DatePicker';
 import { Dialog } from '@/components/ui/Dialog';
 import { Icon } from '@/components/ui/Icon';
 import { PressScale } from '@/components/ui/PressScale';
@@ -16,7 +17,7 @@ import { Screen } from '@/components/ui/Screen';
 import { Segmented } from '@/components/ui/Segmented';
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States';
 import { TextField } from '@/components/ui/TextField';
-import { useMoney } from '@/data/hooks';
+import { useDateFormat, useMoney } from '@/data/hooks';
 import { type GoalWithSaved, useDeleteGoal, useDeposit, useGoals, useSaveGoal } from '@/data/queries';
 import { useRowAlign } from '@/i18n';
 import { noteGoalReached } from '@/lib/review';
@@ -230,13 +231,16 @@ function DepositDialog({ goal, onClose }: { goal: GoalWithSaved; onClose: () => 
   const userId = useAuth().session?.user.id;
   const [amount, setAmount] = useState('');
   const [source, setSource] = useState<DepositSource>('new');
+  const { short } = useDateFormat();
+  const [date, setDate] = useState(todayISO);
+  const [pickingDate, setPickingDate] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const submit = async () => {
     const minor = parseAmount(amount);
     if (minor === null) return setError(t('add.errors.amount'));
     try {
-      await deposit.mutateAsync({ goal_id: goal.id, amount: minor, source });
+      await deposit.mutateAsync({ goal_id: goal.id, amount: minor, source, date: source === 'new' ? date : todayISO() });
       const reached = goal.saved < goal.target_amount && goal.saved + minor >= goal.target_amount;
       if (reached && userId) void noteGoalReached(userId);
       onClose();
@@ -263,9 +267,36 @@ function DepositDialog({ goal, onClose }: { goal: GoalWithSaved; onClose: () => 
         onChange={setSource}
       />
       <AmountField value={amount} onChangeText={setAmount} label={t('add.amount')} autoFocus />
+      {/* Only a deposit that comes off a balance has a date to choose (docs/spec.md "Goals"). */}
+      {source === 'new' && (
+        <PressScale
+          accessibilityRole="button"
+          accessibilityLabel={`${t('add.date')}: ${short(date)}`}
+          onPress={() => {
+            Keyboard.dismiss();
+            setPickingDate(true);
+          }}
+          className="min-h-[48px] flex-row items-center gap-3 rounded-lg border border-border bg-surface px-4">
+          <Icon name="calendar" tone="primary" />
+          <AppText className="text-[16px]">{short(date)}</AppText>
+        </PressScale>
+      )}
       <AppText tone="muted" className="text-[13px]">
-        {t(source === 'existing' ? 'goals.alreadySavedNote' : 'goals.depositNote')}
+        {t(
+          source === 'existing'
+            ? 'goals.alreadySavedNote'
+            : date === todayISO()
+              ? 'goals.depositNote'
+              : 'goals.depositDateNote',
+        )}
       </AppText>
+      <DatePicker
+        visible={pickingDate}
+        value={date}
+        max={todayISO()}
+        onPick={setDate}
+        onClose={() => setPickingDate(false)}
+      />
       {error && (
         <AppText tone="danger" className="text-[14px]">
           {error}
