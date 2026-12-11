@@ -92,19 +92,6 @@ export async function trialEligible(pkg: PurchasesPackage): Promise<boolean> {
   }
 }
 
-/**
- * Another amount written the way the store wrote a price: same currency sign, place and
- * decimal mark ("$112.90" + 941 -> "$9.41", "112,90 €" + 941 -> "9,41 €").
- */
-export function inStoreStyle(priceString: string, minor: number): string {
-  const number = /\d(?:[\d.,\s\u00A0\u202F]*\d)?/.exec(priceString);
-  if (!number) return priceString;
-  const comma = /,\d{2}$/.test(number[0]);
-  const whole = Math.floor(minor / 100).toString();
-  const cents = (minor % 100).toString().padStart(2, '0');
-  return priceString.replace(number[0], `${whole}${comma ? ',' : '.'}${cents}`);
-}
-
 /** A store price (decimal, at most 2 places) in minor units. Rounding only removes float noise. */
 export function minorUnits(price: number): number {
   return Math.round(price * 100);

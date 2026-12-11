@@ -9,7 +9,6 @@ import {
   percentOf,
   periodBalance,
   splitInstallments,
-  yearlyPerMonth,
   yearlySavingPercent,
 } from './money';
 
@@ -108,12 +107,6 @@ describe('periodBalance', () => {
 });
 
 describe('paywall prices', () => {
-  it('yearly per month is yearly / 12, half-up', () => {
-    expect(yearlyPerMonth(11290)).toBe(941);
-    expect(yearlyPerMonth(3049)).toBe(254);
-    expect(yearlyPerMonth(6)).toBe(1);
-    expect(yearlyPerMonth(5)).toBe(0);
-  });
   it('saving is a whole percent, rounded down', () => {
     expect(yearlySavingPercent(1290, 11290)).toBe(27);
     expect(yearlySavingPercent(349, 3049)).toBe(27);

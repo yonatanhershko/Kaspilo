@@ -77,6 +77,9 @@ export const backdrop = {
 /** Which blob layout the background uses: 'a' (soft mesh) or 'b' (diagonal sweep). */
 export const backdropVariant: 'a' | 'b' = 'b';
 
+/** Gray of a chart slice with no color of its own ("No card", a missing category). */
+export const neutralChartColor = '#8A9099';
+
 /** Colors for category icons and chart slices. Same in both themes. */
 export const categoryPalette = [
   '#5B9BD5',
@@ -88,7 +91,7 @@ export const categoryPalette = [
   '#6FB7B0',
   '#B58A5A',
   '#8FBF6B',
-  '#8A9099',
+  neutralChartColor,
 ] as const;
 
 export const spacing = {

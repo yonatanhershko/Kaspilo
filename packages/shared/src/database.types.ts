@@ -205,7 +205,7 @@ export type AnalyticsReport = {
 
 export type TransactionType = 'income' | 'expense';
 export type RepeatKind = 'recurring' | 'installments';
-export type RepeatFrequency = 'weekly' | 'monthly' | 'yearly';
+export type RepeatFrequency = 'weekly' | 'monthly' | 'bimonthly' | 'yearly';
 
 export type UserSettings = {
   user_id: string;

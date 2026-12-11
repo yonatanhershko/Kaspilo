@@ -98,6 +98,14 @@ for (const [name, u] of [['pending', pending], ['expired', expired]]) {
   check('recurring started 2 months ago has 3 occurrences up to today', rows.length === 3, `rows=${rows.length}`);
   const again = await active.c.rpc('materialize_recurring');
   check('running it again adds nothing', again.data === 0, `added=${again.data}`);
+
+  const started = new Date(today.getFullYear(), today.getMonth() - 4, Math.min(today.getDate(), 28));
+  const two = await active.c.rpc('create_recurring', { p_type: 'expense', p_category_id: car.id, p_description: TAG, p_amount: 5000, p_frequency: 'bimonthly', p_start_date: iso(started) });
+  check('create recurring every two months', !two.error, two.error?.message);
+  if (two.data) made.rules.push(two.data);
+  const dates = (await active.c.from('transactions').select('date').eq('recurring_rule_id', two.data).order('date')).data ?? [];
+  const expected = [4, 2, 0].map((back) => iso(new Date(today.getFullYear(), today.getMonth() - back, Math.min(today.getDate(), 28))));
+  check('every two months: 4 months ago, 2 months ago and now', dates.map((x) => x.date).join(',') === expected.join(','), dates.map((x) => x.date).join(','));
 }
 
 // --- totals ---
@@ -133,6 +141,9 @@ for (const [name, u] of [['pending', pending], ['expired', expired]]) {
   await active.c.from('goal_deposits').insert({ goal_id: g.data.id, amount: 999 });
   const sumAfter = ((await active.c.rpc('category_totals', { p_from: '2000-01-01', p_to: '2100-01-01' })).data ?? []).reduce((a, x) => a + x.total, 0);
   check('a goal deposit does not change expense totals', sumBefore === sumAfter);
+  const backdated = await active.c.from('goal_deposits').insert({ goal_id: g.data.id, amount: 1, date: '2031-01-15' }).select('date').single();
+  check('a deposit keeps the date that was picked', backdated.data?.date === '2031-01-15', backdated.error?.message ?? backdated.data?.date);
+  await active.c.from('goal_deposits').delete().eq('goal_id', g.data.id).eq('date', '2031-01-15');
   const plain = await active.c.from('goal_deposits').select('source').eq('goal_id', g.data.id);
   check("a deposit is 'new' by default", (plain.data ?? []).every((d) => d.source === 'new'));
   const old = await active.c.from('goal_deposits').insert({ goal_id: g.data.id, amount: 30000, source: 'existing' });

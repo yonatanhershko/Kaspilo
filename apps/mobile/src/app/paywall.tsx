@@ -1,4 +1,4 @@
-import { yearlyPerMonth, yearlySavingPercent } from '@kaspilo/shared';
+import { yearlySavingPercent } from '@kaspilo/shared';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -16,7 +16,6 @@ import { useRowAlign } from '@/i18n';
 import { trackPaywallViewed } from '@/lib/analytics';
 import {
   buy,
-  inStoreStyle,
   loadPlans,
   minorUnits,
   type Plans,
@@ -24,6 +23,7 @@ import {
   restore,
   trialEligible,
 } from '@/lib/purchases';
+import { getPermission, refreshNotifications, requestPermission } from '@/notifications';
 import { useTheme } from '@/theme/ThemeProvider';
 
 /** Free trial length, the same on both stores (docs/spec.md "Prices and trial"). */
@@ -124,6 +124,12 @@ export default function PaywallScreen() {
     setBusy('buy');
     setNote(null);
     const result = await buy(selected);
+    // The screen promises a notification before the trial ends, so ask for permission now.
+    if (result === 'ok' && withTrial && (await getPermission()) === 'undetermined') {
+      await requestPermission();
+      // Registers this phone for that notification now, not only on a later app open.
+      void refreshNotifications();
+    }
     setBusy(null);
     if (result === 'ok') return void enter();
     setNote(result);
@@ -177,23 +183,20 @@ export default function PaywallScreen() {
         <View className="h-[180px] items-center justify-center">
           <ActivityIndicator accessibilityLabel={t('common.loading')} />
         </View>
-      ) : plans ? (
-        <AppText weight="medium" className="mt-5 text-center text-[15px] leading-[22px]">
-          {withTrial ? t('paywall.howToTrial', { days: TRIAL_DAYS }) : t('paywall.howTo')}
-        </AppText>
       ) : null}
 
+      {/* App Review 3.1.2(c): the billed amount is the biggest price text on this screen.
+          The trial is mentioned smaller and below it, and no per-month figure of the year. */}
       {!loading && plans ? (
-        <View className="mt-4 w-full gap-3" accessibilityRole="radiogroup">
+        <View className="mt-5 w-full gap-3" accessibilityRole="radiogroup">
           {yearly && (
             <PlanCard
               selected={choice === 'yearly'}
               onPress={() => setChoice('yearly')}
               name={t('paywall.yearly')}
               badge={saving > 0 ? t('paywall.saving', { percent: saving }) : null}
-              line={`${t('paywall.perYear', { price: yearly.priceString })} · ${t('paywall.perMonth', {
-                price: inStoreStyle(yearly.priceString, yearlyPerMonth(minorUnits(yearly.price))),
-              })}`}
+              price={t('paywall.perYear', { price: yearly.priceString })}
+              large
             />
           )}
           {monthly && (
@@ -202,7 +205,7 @@ export default function PaywallScreen() {
               onPress={() => setChoice('monthly')}
               name={t('paywall.monthly')}
               badge={null}
-              line={t('paywall.perMonth', { price: monthly.priceString })}
+              price={t('paywall.perMonth', { price: monthly.priceString })}
             />
           )}
         </View>
@@ -210,20 +213,32 @@ export default function PaywallScreen() {
 
       {plans && !loading && (
         <>
+          <AppText tone="muted" className="mt-4 text-center text-[14px] leading-[21px]">
+            {withTrial ? t('paywall.howToTrial', { days: TRIAL_DAYS }) : t('paywall.howTo')}
+          </AppText>
           <Button
-            variant="line"
-            label={withTrial ? t('paywall.startTrial', { days: TRIAL_DAYS }) : t('paywall.subscribe')}
+            label={withTrial ? t('paywall.continue') : t('paywall.subscribe')}
             onPress={() => void purchase()}
             loading={busy === 'buy'}
             disabled={!selected || busy !== null}
-            size="small"
-            className="mt-6 self-center bg-surface"
+            className="mt-3 self-stretch"
           />
           <AppText tone="muted" className="mt-3 text-center text-[13px] leading-[19px]">
             {withTrial
               ? t('paywall.legalTrial', { days: TRIAL_DAYS, price: priceLine })
               : t('paywall.legal', { price: priceLine })}
           </AppText>
+          {withTrial && (
+            // A small bubble of its own, narrower than the button: plain green text got lost on the green background.
+            <View className={`mt-3 max-w-[290px] items-center gap-2 self-center rounded-lg border border-accent bg-surface px-3 py-2 ${row}`}>
+              <View className="h-[26px] w-[26px] items-center justify-center rounded-full bg-accent">
+                <Icon name="bell-outline" tone="onAccent" size={15} />
+              </View>
+              <AppText weight="medium" className="shrink text-[12px] leading-[17px]">
+                {t('paywall.reminder')}
+              </AppText>
+            </View>
+          )}
         </>
       )}
 
@@ -276,13 +291,16 @@ function PlanCard({
   onPress,
   name,
   badge,
-  line,
+  price,
+  large = false,
 }: {
   selected: boolean;
   onPress: () => void;
   name: string;
   badge: string | null;
-  line: string;
+  /** The amount the store bills, with its period. */
+  price: string;
+  large?: boolean;
 }) {
   const { row } = useRowAlign();
   const { colors } = useTheme();
@@ -290,7 +308,7 @@ function PlanCard({
     <PressScale
       accessibilityRole="radio"
       accessibilityState={{ selected }}
-      accessibilityLabel={`${name}. ${badge ? `${badge}. ` : ''}${line}`}
+      accessibilityLabel={`${name}. ${price}. ${badge ?? ''}`}
       onPress={onPress}
       className={`min-h-[64px] justify-center rounded-xl bg-surface px-4 py-3 ${
         selected ? 'border-2 border-primary' : 'border border-border'
@@ -309,7 +327,9 @@ function PlanCard({
               </View>
             )}
           </View>
-          <AppText className="text-[14px]">{line}</AppText>
+          <AppText weight="bold" className={large ? 'text-[30px] leading-[38px]' : 'text-[24px] leading-[32px]'}>
+            {price}
+          </AppText>
         </View>
         <Icon
           name={selected ? 'check-circle' : 'circle-outline'}
