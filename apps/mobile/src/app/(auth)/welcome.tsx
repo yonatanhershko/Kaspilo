@@ -110,7 +110,7 @@ export default function WelcomeScreen() {
           contentContainerStyle={{ flexGrow: 1 }}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}>
-          <Hero growth={GROWTH[step]} compact={compact} small={step === 'budget'} />
+          <Hero growth={GROWTH[step]} compact={compact} />
           <Animated.View key={step} entering={FadeInDown.duration(450)} className="flex-1 px-6 pb-6 pt-1">
             {step === 'value' && <ValueStep onNext={next} />}
             {step === 'name' && <NameStep initial={answers.name} onDone={next} />}
@@ -185,11 +185,11 @@ function BarPart({ fill, fromRight }: { fill: number; fromRight: boolean }) {
   );
 }
 
-/** The plant on its light-green circle, which breathes slowly (3 s). Smaller on the budget step. */
-function Hero({ growth, compact, small }: { growth: number; compact: boolean; small: boolean }) {
+/** The plant on its light-green circle, which breathes slowly (3 s). Same size on every step. */
+function Hero({ growth, compact }: { growth: number; compact: boolean }) {
   const reduceMotion = useReducedMotion();
-  const circle = small ? 165 : compact ? 190 : 240;
-  const heroHeight = small ? 175 : compact ? 200 : 250;
+  const circle = compact ? 190 : 240;
+  const heroHeight = compact ? 200 : 250;
   const breath = useSharedValue(0);
   useEffect(() => {
     if (reduceMotion) {
